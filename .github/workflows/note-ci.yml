@@ -1,0 +1,72 @@
+name: Note CI
+
+on:
+  push:
+    branches: [note]
+  pull_request:
+    branches: [note]
+  workflow_dispatch:
+
+concurrency:
+  group: note-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Harus sama dengan versi backend yang dijalankan.
+  APP_VERSION: 0.27.4
+  BUILD_TYPE: stable
+
+jobs:
+  guard:
+    name: Backend tidak diubah
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Bandingkan dengan branch upstream
+        run: |
+          git fetch --depth=1 origin upstream
+          git diff --exit-code FETCH_HEAD HEAD -- \
+            packages/backend packages/common/native LICENSE LICENSE-MIT
+
+  checks:
+    name: Lint dan typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node
+        with:
+          electron-install: false
+      - run: yarn lint:ox
+      - run: yarn affine @affine/i18n build
+      - run: yarn typecheck
+
+  build:
+    name: Build ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [web, mobile]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-version
+        with:
+          app-version: ${{ env.APP_VERSION }}
+      - uses: ./.github/actions/setup-node
+        with:
+          electron-install: false
+      - run: yarn affine @affine/${{ matrix.app }} build
+        env:
+          PUBLIC_PATH: /
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}
+          path: packages/frontend/apps/${{ matrix.app }}/dist
+          if-no-files-found: error
+          retention-days: 30
