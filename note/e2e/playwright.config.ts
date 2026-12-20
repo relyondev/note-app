@@ -9,7 +9,7 @@ if (!baseURL || !/^http:\/\/(localhost|127\.0\.0\.1):/.test(baseURL)) {
 export default defineConfig({
   testDir: '.',
   outputDir: 'test-results',
-  timeout: 120_000,
+  timeout: 180_000,
   expect: { timeout: 20_000 },
   workers: 1,
   retries: 0,

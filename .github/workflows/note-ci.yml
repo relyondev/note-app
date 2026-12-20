@@ -94,7 +94,7 @@ jobs:
       - name: Uji singkat
         run: |
           docker run -d --name web -p 8080:80 "$IMAGE"
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 localhost:8080/healthz
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 localhost:8080/healthz
           page() { curl -fsS -A "$1" localhost:8080/workspace/x/y | grep -o 'js/runtime\.[a-z0-9]*\.js'; }
           desktop=$(page 'Mozilla/5.0 (X11; Linux x86_64)')
           mobile=$(page 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')

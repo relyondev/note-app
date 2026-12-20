@@ -57,11 +57,30 @@ export async function createCloudWorkspace(page: Page, name: string) {
   const id = await page.evaluate(
     () => (window as any).currentWorkspace.id as string
   );
-  // Server AFFiNE menolak tulisan (DOC_ACTION_DENIED) selama kuota workspace
-  // "stale" karena ada blob yang baru diunggah, dan klien lalu berhenti
-  // menyinkronkan dokumen itu sampai dimuat ulang. Biarkan unggahan bawaan
-  // workspace baru selesai dulu, lalu pulihkan dengan reload bila kena.
-  await page.waitForTimeout(5000);
+  // Server AFFiNE bisa menolak tulisan (DOC_ACTION_DENIED) selama ada blob yang
+  // baru diunggah, dan klien lalu berhenti menyinkronkan dokumen itu sampai
+  // dimuat ulang. Workspace baru mengunggah 19 blob templat, jadi tunggu sampai
+  // unggahan sepi 2 detik, lalu pulihkan dengan reload bila tetap kena.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const { blob } = (window as any).currentWorkspace.engine;
+        let quiet: ReturnType<typeof setTimeout>;
+        const limit = setTimeout(() => {
+          sub.unsubscribe();
+          reject(new Error('unggahan blob tidak selesai dalam 90 detik'));
+        }, 90_000);
+        const sub = blob.state$.subscribe((s: any) => {
+          clearTimeout(quiet);
+          if (s.uploading) return;
+          quiet = setTimeout(() => {
+            clearTimeout(limit);
+            sub.unsubscribe();
+            resolve();
+          }, 2000);
+        });
+      })
+  );
   try {
     await synced(page, id);
   } catch (e) {
