@@ -1,13 +1,15 @@
 import { expect, test } from '@playwright/test';
 
 import {
+  clickEnd,
   createCloudWorkspace,
+  cuttableProxy,
   newDoc,
   openDoc,
   rawBlocks,
   signIn,
   synced,
-  textOf,
+  USER_A,
   USER_B,
 } from './helpers';
 
@@ -32,8 +34,7 @@ test('dokumen tersimpan, bertahan setelah reload, dan terbuka di perangkat lain'
   await expect(page2.getByText('Tugas satu')).toBeVisible();
 
   // Dua sesi mengedit paragraf yang sama.
-  await page.getByText('Paragraf pertama').click();
-  await page.keyboard.press('End');
+  await clickEnd(page, 'Paragraf pertama');
   await page2.getByText('Paragraf pertama').click();
   await page2.keyboard.press('Home');
   await Promise.all([
@@ -47,24 +48,35 @@ test('dokumen tersimpan, bertahan setelah reload, dan terbuka di perangkat lain'
 });
 
 test('edit offline tersinkron setelah online', async ({ context, browser }) => {
-  const page = await signIn(context);
+  test.setTimeout(240_000);
+  const net = await cuttableProxy();
+  const page = await signIn(context, USER_A, net.origin);
   const ws = await createCloudWorkspace(page, `off-${Date.now()}`);
   const id = await newDoc(page, 'Offline');
   await page.keyboard.type('Sebelum');
   await synced(page);
-  await context.setOffline(true);
-  await page.keyboard.press('Enter');
-  await page.keyboard.type('Ditulis offline');
-  await page.waitForTimeout(1500);
-  await context.setOffline(false);
 
   const other = await browser.newContext();
   const page2 = await signIn(other);
   await openDoc(page2, ws, id);
+  await expect(page2.getByText('Sebelum')).toBeVisible();
+
+  net.cut();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Ditulis offline');
+  await page.waitForTimeout(10_000);
+  // Bukti bahwa koneksi memang putus.
+  await expect(page2.getByText('Ditulis offline')).toHaveCount(0);
+
+  net.restore();
+  const start = Date.now();
+  // Jeda sambung ulang AFFiNE naik bertahap sampai 60 detik.
   await expect(page2.getByText('Ditulis offline')).toBeVisible({
-    timeout: 60_000,
+    timeout: 90_000,
   });
+  console.log(`tersinkron ${Date.now() - start} ms setelah online`);
   await other.close();
+  net.close();
 });
 
 test('menu slash menyisipkan heading', async ({ context }) => {
@@ -72,7 +84,7 @@ test('menu slash menyisipkan heading', async ({ context }) => {
   await createCloudWorkspace(page, `slash-${Date.now()}`);
   await newDoc(page, 'Slash');
   await page.keyboard.type('/');
-  await expect(page.locator('affine-slash-menu')).toBeVisible();
+  await expect(page.locator('.slash-menu')).toBeVisible();
   await page.keyboard.type('Heading 2', { delay: 30 });
   await page.keyboard.press('Enter');
   await page.keyboard.type('Judul dua');

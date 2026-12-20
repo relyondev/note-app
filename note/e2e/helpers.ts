@@ -1,10 +1,16 @@
+import { connect, createServer, type Socket } from 'node:net';
+
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 export const USER_A = process.env.E2E_A!;
 export const USER_B = process.env.E2E_B!;
 const PASSWORD = process.env.E2E_PASSWORD!;
 
-export async function signIn(context: BrowserContext, email = USER_A) {
+export async function signIn(
+  context: BrowserContext,
+  email = USER_A,
+  origin = ''
+) {
   await context.addInitScript(() => {
     localStorage.setItem('app_config', '{"onBoarding":false}');
     localStorage.setItem('dismissAiOnboarding', 'true');
@@ -12,7 +18,7 @@ export async function signIn(context: BrowserContext, email = USER_A) {
     localStorage.setItem('dismissAiOnboardingLocal', 'true');
   });
   const page = await context.newPage();
-  await page.goto('/sign-in');
+  await page.goto(`${origin}/sign-in`);
   await page.getByPlaceholder(/email/i).first().fill(email);
   await page.getByTestId('continue-login-button').click();
   await page.getByTestId('password-input').fill(PASSWORD);
@@ -42,7 +48,32 @@ export async function createCloudWorkspace(page: Page, name: string) {
     before,
     { timeout: 60_000 }
   );
-  return page.evaluate(() => (window as any).currentWorkspace.id as string);
+  const id = await page.evaluate(
+    () => (window as any).currentWorkspace.id as string
+  );
+  // Server AFFiNE menolak tulisan (DOC_ACTION_DENIED) selama kuota workspace
+  // "stale" karena ada blob yang baru diunggah, dan klien lalu berhenti
+  // menyinkronkan dokumen itu sampai dimuat ulang. Biarkan unggahan bawaan
+  // workspace baru selesai dulu, lalu pulihkan dengan reload bila kena.
+  await page.waitForTimeout(5000);
+  try {
+    await synced(page, id);
+  } catch (e) {
+    if (!String(e).includes('DOC_ACTION_DENIED')) throw e;
+    console.log('DOC_ACTION_DENIED pada workspace baru, dipulihkan: reload');
+    await page.reload();
+    await page.waitForFunction(() => !!(window as any).currentWorkspace);
+    await synced(page, id);
+  }
+  return id;
+}
+
+/** Klik di ujung kanan teks, sehingga kursor berada di akhir block. */
+export async function clickEnd(page: Page, text: string) {
+  const target = page.getByText(text);
+  const box = (await target.boundingBox())!;
+  await target.click({ position: { x: box.width - 1, y: box.height / 2 } });
+  await page.waitForTimeout(300);
 }
 
 export async function newDoc(page: Page, title: string) {
@@ -58,14 +89,37 @@ export async function newDoc(page: Page, title: string) {
 export const docId = (page: Page) =>
   new URL(page.url()).pathname.split('/')[3];
 
-/** Tunggu sampai perubahan dokumen terkirim ke server. */
+/**
+ * Tunggu sampai perubahan dokumen terkirim ke server.
+ * `waitForSynced` bawaan tidak dipakai: ia juga selesai saat dokumen belum
+ * tersambung ke server (lihat `docState$` di nbstore/src/sync/doc/peer.ts).
+ */
 export async function synced(page: Page, id = docId(page)) {
   await page.waitForTimeout(500);
   await page.evaluate(async id => {
     const w = (window as any).currentWorkspace;
-    const abort = AbortSignal.timeout(60_000);
-    await w.engine.doc.waitForSynced(w.id, abort);
-    await w.engine.doc.waitForSynced(id, abort);
+    const ready = (docId: string) =>
+      new Promise<void>((resolve, reject) => {
+        let last: any;
+        const timer = setTimeout(() => {
+          sub.unsubscribe();
+          reject(new Error(`belum sinkron: ${JSON.stringify(last)}`));
+        }, 60_000);
+        const sub = w.engine.doc.docState$(docId).subscribe((s: any) => {
+          last = s;
+          if (s.syncErrorMessage?.includes('DOC_ACTION_DENIED')) {
+            clearTimeout(timer);
+            setTimeout(() => sub.unsubscribe());
+            reject(new Error(s.syncErrorMessage.split('\n')[0]));
+          }
+          if (!s.synced || s.syncing) return;
+          clearTimeout(timer);
+          setTimeout(() => sub.unsubscribe());
+          resolve();
+        });
+      });
+    await ready(w.id);
+    await ready(id);
   }, id);
 }
 
@@ -108,3 +162,44 @@ export async function setBlockProps(
 
 export const textOf = (blocks: Record<string, any>[]) =>
   blocks.map(b => b['prop:text']).filter(Boolean);
+
+/**
+ * Proxy TCP yang bisa diputus. `context.setOffline` tidak cukup karena
+ * sinkronisasi AFFiNE berjalan di SharedWorker, di luar jangkauan halaman.
+ */
+export async function cuttableProxy() {
+  const target = new URL(process.env.BASE!);
+  const sockets = new Set<Socket>();
+  let online = true;
+  const server = createServer(client => {
+    if (!online) return void client.destroy();
+    const upstream = connect(Number(target.port), target.hostname);
+    for (const [a, b] of [
+      [client, upstream],
+      [upstream, client],
+    ]) {
+      sockets.add(a);
+      a.pipe(b);
+      a.on('error', () => b.destroy());
+      a.on('close', () => {
+        sockets.delete(a);
+        b.destroy();
+      });
+    }
+  });
+  await new Promise<void>(r => server.listen(0, '127.0.0.1', r));
+  return {
+    origin: `http://localhost:${(server.address() as { port: number }).port}`,
+    cut() {
+      online = false;
+      for (const s of sockets) s.destroy();
+    },
+    restore() {
+      online = true;
+    },
+    close() {
+      this.cut();
+      server.close();
+    },
+  };
+}
