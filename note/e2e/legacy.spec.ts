@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
 
@@ -49,6 +49,7 @@ test('dokumen lama terbuka utuh', async ({ context }) => {
     }
   }
   expect(errors).toEqual([]);
+  mkdirSync('out', { recursive: true });
   writeFileSync(
     `out/legacy-${process.env.LABEL ?? 'x'}.json`,
     JSON.stringify(result, null, 2)

@@ -2,9 +2,15 @@ import { connect, createServer, type Socket } from 'node:net';
 
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
-export const USER_A = process.env.E2E_A!;
-export const USER_B = process.env.E2E_B!;
-const PASSWORD = process.env.E2E_PASSWORD!;
+function env(name: string) {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} belum diisi`);
+  return value;
+}
+
+export const USER_A = env('E2E_A');
+export const USER_B = env('E2E_B');
+const PASSWORD = env('E2E_PASSWORD');
 
 export async function signIn(
   context: BrowserContext,
@@ -71,7 +77,8 @@ export async function createCloudWorkspace(page: Page, name: string) {
 /** Klik di ujung kanan teks, sehingga kursor berada di akhir block. */
 export async function clickEnd(page: Page, text: string) {
   const target = page.getByText(text);
-  const box = (await target.boundingBox())!;
+  const box = await target.boundingBox();
+  if (!box) throw new Error(`"${text}" tidak terlihat`);
   await target.click({ position: { x: box.width - 1, y: box.height / 2 } });
   await page.waitForTimeout(300);
 }
@@ -112,7 +119,8 @@ export async function synced(page: Page, id = docId(page)) {
             setTimeout(() => sub.unsubscribe());
             reject(new Error(s.syncErrorMessage.split('\n')[0]));
           }
-          if (!s.synced || s.syncing) return;
+          // `updating`: masih ada edit yang belum tersimpan di perangkat.
+          if (s.updating || !s.synced || s.syncing) return;
           clearTimeout(timer);
           setTimeout(() => sub.unsubscribe());
           resolve();
@@ -168,7 +176,7 @@ export const textOf = (blocks: Record<string, any>[]) =>
  * sinkronisasi AFFiNE berjalan di SharedWorker, di luar jangkauan halaman.
  */
 export async function cuttableProxy() {
-  const target = new URL(process.env.BASE!);
+  const target = new URL(env('BASE'));
   const sockets = new Set<Socket>();
   let online = true;
   const server = createServer(client => {
