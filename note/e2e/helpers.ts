@@ -60,27 +60,18 @@ export async function createCloudWorkspace(page: Page, name: string) {
   // Server AFFiNE bisa menolak tulisan (DOC_ACTION_DENIED) selama ada blob yang
   // baru diunggah, dan klien lalu berhenti menyinkronkan dokumen itu sampai
   // dimuat ulang. Workspace baru mengunggah 19 blob templat, jadi tunggu sampai
-  // unggahan sepi 2 detik, lalu pulihkan dengan reload bila tetap kena.
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve, reject) => {
-        const { blob } = (window as any).currentWorkspace.engine;
-        let quiet: ReturnType<typeof setTimeout>;
-        const limit = setTimeout(() => {
-          sub.unsubscribe();
-          reject(new Error('unggahan blob tidak selesai dalam 90 detik'));
-        }, 90_000);
-        const sub = blob.state$.subscribe((s: any) => {
-          clearTimeout(quiet);
-          if (s.uploading) return;
-          quiet = setTimeout(() => {
-            clearTimeout(limit);
-            sub.unsubscribe();
-            resolve();
-          }, 2000);
-        });
-      })
-  );
+  // jumlahnya di server tetap selama 5 detik, lalu pulihkan dengan reload bila
+  // tetap kena.
+  let blobs = -1;
+  let since = Date.now();
+  const limit = Date.now() + 90_000;
+  while (blobs <= 0 || Date.now() - since < 5000) {
+    if (Date.now() > limit) throw new Error(`unggahan belum selesai: ${blobs}`);
+    await page.waitForTimeout(1000);
+    const now = await blobCount(page, id);
+    if (now !== blobs) since = Date.now();
+    blobs = now;
+  }
   try {
     await synced(page, id);
   } catch (e) {
@@ -91,6 +82,18 @@ export async function createCloudWorkspace(page: Page, name: string) {
     await synced(page, id);
   }
   return id;
+}
+
+async function blobCount(page: Page, workspaceId: string) {
+  const res = await page.request.post('/graphql', {
+    data: {
+      query: 'query ($id: String!) { workspace(id: $id) { blobs { key } } }',
+      variables: { id: workspaceId },
+    },
+  });
+  const { data, errors } = await res.json();
+  if (errors) throw new Error(JSON.stringify(errors));
+  return data.workspace.blobs.length as number;
 }
 
 /** Klik di ujung kanan teks, sehingga kursor berada di akhir block. */
