@@ -71,9 +71,60 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  native:
+    name: Native untuk unit test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # Hanya untuk test. Kode di packages/common/native berlisensi EE:
+    # boleh dipakai untuk development dan testing, tidak didistribusikan.
+    env:
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+      CARGO_PROFILE_RELEASE_LTO: 'thin'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node
+        with:
+          extra-flags: workspaces focus @affine/native
+          electron-install: false
+      - uses: ./.github/actions/build-rust
+        with:
+          target: x86_64-unknown-linux-gnu
+          package: '@affine/native'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-linux
+          path: packages/frontend/native/affine.linux-x64-gnu.node
+          if-no-files-found: error
+          retention-days: 3
+
+  unit:
+    name: Unit test ${{ matrix.shard }}/3
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node
+        with:
+          electron-install: true
+          playwright-install: true
+          playwright-platform: chromium,firefox,webkit
+          full-cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-linux
+          path: packages/frontend/native
+      - run: yarn test --shard=${{ matrix.shard }}/3
+        env:
+          DISTRIBUTION: web
+
   image:
     name: Image note-web
-    needs: [guard, checks, build]
+    needs: [guard, checks, build, unit]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
