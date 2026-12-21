@@ -18,7 +18,8 @@ export const header = style({
   width: '100%',
   alignItems: 'center',
   flexShrink: 0,
-  background: cssVar('backgroundPrimaryColor'),
+  // note: bar atas memakai warna shell (docs/DESIGN-SYSTEM.md).
+  background: cssVar('backgroundSecondaryColor'),
   padding: '0 16px',
   contain: 'strict',
   '@media': {

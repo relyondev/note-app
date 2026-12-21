@@ -91,6 +91,7 @@ test('tautan menuju AFFiNE tampil tetapi tidak membuka apa pun', async ({
 
   const app = await signIn(context);
   const url = app.url();
+  await app.getByTestId('sidebar-more-menu').click();
   await app.getByText('Learn more', { exact: true }).click();
   await app.getByText('Download App', { exact: true }).click();
   await app.waitForTimeout(1000);
