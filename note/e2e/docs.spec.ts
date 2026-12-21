@@ -37,6 +37,8 @@ test('Unsorted hanya berisi dokumen yang belum masuk folder', async ({
 
   await expect(list.filter({ hasText: 'Dokumen berfolder' })).toHaveCount(0);
   await expect(list.filter({ hasText: 'Dokumen lepas' })).toHaveCount(1);
+  await expect(selector).toBeHidden();
+  await expect(page.getByText('Never Updated')).toHaveCount(0);
   await page.screenshot({ path: 'out/m3-unsorted.png' });
 });
 
@@ -68,8 +70,8 @@ test('cari di dalam dokumen: jumlah, pindah, opsi, dan Esc', async ({
   await expect(count).toHaveText('1/2');
   await bar.getByLabel('Match case').click();
 
-  // melintasi potongan tebal
-  await input.fill('satu zebra dua');
+  // melintasi potongan tebal (pintasan markdown memakan spasi setelah **)
+  await input.fill('satu zebradua');
   await expect(count).toHaveText('1/1');
 
   await bar.getByLabel('Regular expression').click();

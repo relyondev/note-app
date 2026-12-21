@@ -26,6 +26,8 @@ export const Component = () => {
       view: 'list',
       displayProperties: ['system:updatedAt', 'system:tags'],
       orderBy: { type: 'system', key: 'updatedAt', desc: true },
+      // tanpa ini, bawaan konteks mengelompokkan per tanggal
+      groupBy: undefined,
       showDocIcon: true,
       showDocPreview: true,
       quickFavorite: true,
@@ -72,7 +74,12 @@ export const Component = () => {
       <ViewTitle title="Unsorted" />
       <ViewIcon icon="allDocs" />
       <ViewHeader>
-        <span data-testid="unsorted-title">Unsorted</span>
+        <div
+          data-testid="unsorted-title"
+          style={{ display: 'flex', alignItems: 'center', height: '100%' }}
+        >
+          Unsorted
+        </div>
       </ViewHeader>
       <ViewBody>
         <div className={allStyles.body}>
