@@ -20,6 +20,7 @@ import type { Store } from '@blocksuite/affine/store';
 import {
   AiOutlineIcon,
   AllDocsIcon,
+  InformationIcon,
   SettingsIcon,
 } from '@blocksuite/icons/rc';
 import { useLiveData, useService, useServices } from '@toeverything/infra';
@@ -79,6 +80,22 @@ const AllDocsButton = () => {
       <span data-testid="all-pages">
         {t['com.affine.workspaceSubPath.all']()}
       </span>
+    </MenuLinkItem>
+  );
+};
+
+// note: dokumen yang belum masuk folder.
+const UnsortedButton = () => {
+  const workbench = useService(WorkbenchService).workbench;
+  const active = useLiveData(
+    workbench.location$.selector(
+      location => location.pathname === '/unsorted'
+    )
+  );
+
+  return (
+    <MenuLinkItem icon={<InformationIcon />} active={active} to={'/unsorted'}>
+      <span data-testid="unsorted-docs">Unsorted</span>
     </MenuLinkItem>
   );
 };
@@ -174,6 +191,7 @@ export const RootAppSidebar = memo((): ReactElement => {
           <NoteTemplateButton />
         </div>
         <AllDocsButton />
+        <UnsortedButton />
         <AppSidebarJournalButton />
         {sessionStatus === 'authenticated' && <NotificationButton />}
         <AIChatButton />

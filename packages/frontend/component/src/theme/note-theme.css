@@ -159,3 +159,13 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Sorotan "cari di dalam dokumen" (modules/note-find). */
+::highlight(note-find) {
+  background-color: rgb(var(--note-accent-rgb) / 0.22);
+}
+
+::highlight(note-find-current) {
+  background-color: var(--note-accent);
+  color: var(--note-on-accent);
+}

@@ -21,6 +21,7 @@ test('sidebar pendek, utilitas di bawah, dan semuanya tetap bisa dipakai', async
     'sidebar-new-page-button',
     'sidebar-template-doc-entrance',
     'all-pages',
+    'unsorted-docs',
     'trash-page',
     'slider-bar-workspace-setting-button',
     'sidebar-more-menu',
