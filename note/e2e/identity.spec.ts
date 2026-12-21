@@ -74,3 +74,26 @@ test('mobile: nama dan aksen Note', async ({ browser }) => {
   await page.screenshot({ path: 'out/m1-mobile-home.png' });
   await context.close();
 });
+
+test('tautan menuju AFFiNE tampil tetapi tidak membuka apa pun', async ({
+  context,
+}) => {
+  const page = await context.newPage();
+  await page.goto('/sign-in');
+  const before = page.url();
+  for (const label of ['Official website', 'Blog', 'Contact us', 'Download app']) {
+    await page.getByText(label, { exact: true }).first().click();
+  }
+  await page.waitForTimeout(1000);
+  expect(context.pages()).toHaveLength(1);
+  expect(page.url()).toBe(before);
+  await page.close();
+
+  const app = await signIn(context);
+  const url = app.url();
+  await app.getByText('Learn more', { exact: true }).click();
+  await app.getByText('Download App', { exact: true }).click();
+  await app.waitForTimeout(1000);
+  expect(context.pages()).toHaveLength(1);
+  expect(app.url()).toBe(url);
+});

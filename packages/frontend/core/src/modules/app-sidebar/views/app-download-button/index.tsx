@@ -1,8 +1,7 @@
 import { useCatchEventCallback } from '@affine/core/components/hooks/use-catch-event-hook';
-import { track } from '@affine/track';
 import { CloseIcon, DownloadIcon } from '@blocksuite/icons/rc';
 import clsx from 'clsx';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import * as styles from './index.css';
 
@@ -19,13 +18,6 @@ export function AppDownloadButton({
     setShow(false);
   }, []);
 
-  // TODO(@JimmFly): unify this type of literal value.
-  const handleClick = useCallback(() => {
-    track.$.navigationPanel.bottomButtons.downloadApp();
-    const url = `https://affine.pro/download?channel=stable`;
-    open(url, '_blank');
-  }, []);
-
   if (!show) {
     return null;
   }
@@ -33,7 +25,7 @@ export function AppDownloadButton({
     <button
       style={style}
       className={clsx([styles.root, styles.rootPadding, className])}
-      onClick={handleClick}
+      // note: tombol sengaja tanpa aksi.
     >
       <div className={clsx([styles.label])}>
         <DownloadIcon className={styles.icon} />

@@ -32,10 +32,6 @@ export const OpenInAppPage = ({
   const workspaceDialogService = useServiceOptional(WorkspaceDialogService);
   const t = useI18n();
 
-  const openDownloadLink = useCallback(() => {
-    open(url, '_blank');
-  }, []);
-
   const appIcon = appIconMap[channel];
   const appName = appNames[channel];
 
@@ -66,33 +62,13 @@ export const OpenInAppPage = ({
         </a>
 
         <div className={styles.topNavLinks}>
-          <a
-            href="https://affine.pro"
-            target="_blank"
-            rel="noreferrer"
-            className={styles.topNavLink}
-          >
-            Official Website
-          </a>
-          <a
-            href="https://affine.pro/blog"
-            target="_blank"
-            rel="noreferrer"
-            className={styles.topNavLink}
-          >
-            Blog
-          </a>
-          <a
-            href="https://affine.pro/about-us"
-            target="_blank"
-            rel="noreferrer"
-            className={styles.topNavLink}
-          >
-            Contact us
-          </a>
+          <span className={styles.topNavLink}>Official Website</span>
+          <span className={styles.topNavLink}>Blog</span>
+          <span className={styles.topNavLink}>Contact us</span>
         </div>
 
-        <Button onClick={openDownloadLink}>
+        {/* note: tautan dan tombol di bar ini sengaja tanpa aksi. */}
+        <Button>
           {t['com.affine.auth.open.affine.download-app']()}
         </Button>
       </div>

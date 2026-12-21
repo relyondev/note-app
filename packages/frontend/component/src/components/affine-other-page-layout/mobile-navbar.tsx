@@ -14,13 +14,8 @@ export const MobileNavbar = () => {
     <>
       {navConfig.map(item => {
         return (
-          <MenuItem
-            key={item.title}
-            onClick={() => {
-              open(item.path, '_blank');
-            }}
-            className={styles.menuItem}
-          >
+          // note: sengaja tanpa aksi; Note tidak mengarahkan ke situs AFFiNE.
+          <MenuItem key={item.title} className={styles.menuItem}>
             {item.title}
           </MenuItem>
         );

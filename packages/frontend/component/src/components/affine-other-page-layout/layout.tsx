@@ -1,7 +1,7 @@
 import { Button } from '@affine/component/ui/button';
 import { useI18n } from '@affine/i18n';
 import { useTheme } from 'next-themes';
-import { type ReactNode, useCallback } from 'react';
+import type { ReactNode } from 'react';
 
 import { NoteLogoIcon } from '../note-brand';
 import dotBgDark from './assets/dot-bg.dark.png';
@@ -16,10 +16,6 @@ export const AffineOtherPageLayout = ({
   children: ReactNode;
 }) => {
   const t = useI18n();
-
-  const openDownloadLink = useCallback(() => {
-    open(BUILD_CONFIG.downloadUrl, '_blank');
-  }, []);
 
   const { resolvedTheme } = useTheme();
   const backgroundImage =
@@ -39,10 +35,8 @@ export const AffineOtherPageLayout = ({
           </a>
 
           <DesktopNavbar />
-          <Button
-            onClick={openDownloadLink}
-            className={styles.hideInSmallScreen}
-          >
+          {/* note: tombol sengaja tanpa aksi. */}
+          <Button className={styles.hideInSmallScreen}>
             {t['com.affine.auth.open.affine.download-app']()}
           </Button>
           <MobileNavbar />
