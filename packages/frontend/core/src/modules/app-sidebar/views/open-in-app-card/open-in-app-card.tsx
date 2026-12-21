@@ -59,14 +59,8 @@ export const OpenInAppCard = () => {
         <div className={styles.subtitleRow}>
           <Trans i18nKey="com.affine.open-in-app.card.subtitle">
             Don&apos;t have the app?
-            <a
-              href="https://affine.pro/download"
-              target="_blank"
-              rel="noreferrer"
-              className={styles.link}
-            >
-              Click to download
-            </a>
+            {/* note: tampil tetapi tidak membuka apa pun. */}
+            <span className={styles.link}>Click to download</span>
             .
           </Trans>
         </div>
