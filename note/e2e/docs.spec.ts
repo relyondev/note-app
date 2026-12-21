@@ -39,6 +39,8 @@ test('Unsorted hanya berisi dokumen yang belum masuk folder', async ({
   await expect(list.filter({ hasText: 'Dokumen lepas' })).toHaveCount(1);
   await expect(selector).toBeHidden();
   await expect(page.getByText('Never Updated')).toHaveCount(0);
+  // tunggu animasi tutup dialog selesai sebelum tangkapan layar
+  await page.waitForTimeout(1500);
   await page.screenshot({ path: 'out/m3-unsorted.png' });
 });
 
