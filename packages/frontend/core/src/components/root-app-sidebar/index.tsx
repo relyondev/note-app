@@ -20,8 +20,6 @@ import type { Store } from '@blocksuite/affine/store';
 import {
   AiOutlineIcon,
   AllDocsIcon,
-  ImportIcon,
-  JournalIcon,
   SettingsIcon,
 } from '@blocksuite/icons/rc';
 import { useLiveData, useService, useServices } from '@toeverything/infra';
@@ -29,7 +27,6 @@ import type { ReactElement } from 'react';
 import { memo, useCallback } from 'react';
 
 import {
-  CollapsibleSection,
   NavigationPanelCollections,
   NavigationPanelFavorites,
   NavigationPanelMigrationFavorites,
@@ -45,11 +42,10 @@ import {
   workspaceAndUserWrapper,
   workspaceWrapper,
 } from './index.css';
-import { InviteMembersButton } from './invite-members-button';
 import { AppSidebarJournalButton } from './journal-button';
+import { NoteMoreMenu, NoteTemplateButton } from './note-menus';
 import { NotificationButton } from './notification-button';
 import { SidebarAudioPlayer } from './sidebar-audio-player';
-import { TemplateDocEntrance } from './template-doc-entrance';
 import { TrashButton } from './trash-button';
 import { UpdaterButton } from './updater-button';
 import UserInfo from './user-info';
@@ -152,40 +148,6 @@ export const RootAppSidebar = memo((): ReactElement => {
     track.$.navigationPanel.$.openSettings();
   }, [workspaceDialogService]);
 
-  const handleOpenDocs = useCallback(
-    (result: {
-      docIds: string[];
-      entryId?: string;
-      isWorkspaceFile?: boolean;
-    }) => {
-      const { docIds, entryId, isWorkspaceFile } = result;
-      // If the imported file is a workspace file, open the entry page.
-      if (isWorkspaceFile && entryId) {
-        workbench.openDoc(entryId);
-      } else if (!docIds.length) {
-        return;
-      }
-      // Open all the docs when there are multiple docs imported.
-      if (docIds.length > 1) {
-        workbench.openAll();
-      } else {
-        // Otherwise, open the only doc.
-        workbench.openDoc(docIds[0]);
-      }
-    },
-    [workbench]
-  );
-
-  const onOpenImportModal = useCallback(() => {
-    track.$.navigationPanel.importModal.open();
-    workspaceDialogService.open('import', undefined, payload => {
-      if (!payload) {
-        return;
-      }
-      handleOpenDocs(payload);
-    });
-  }, [workspaceDialogService, handleOpenDocs]);
-
   return (
     <AppSidebar>
       <SidebarContainer>
@@ -209,11 +171,22 @@ export const RootAppSidebar = memo((): ReactElement => {
             onClick={onOpenQuickSearchModal}
           />
           <AddPageButton />
+          <NoteTemplateButton />
         </div>
         <AllDocsButton />
         <AppSidebarJournalButton />
         {sessionStatus === 'authenticated' && <NotificationButton />}
         <AIChatButton />
+      </SidebarContainer>
+      <SidebarScrollableContainer>
+        <NavigationPanelFavorites />
+        <NavigationPanelOrganize />
+        <NavigationPanelMigrationFavorites />
+        <NavigationPanelTags />
+        <NavigationPanelCollections />
+      </SidebarScrollableContainer>
+      <SidebarContainer className={bottomContainer}>
+        <TrashButton />
         <MenuItem
           data-testid="slider-bar-workspace-setting-button"
           icon={<SettingsIcon />}
@@ -223,35 +196,7 @@ export const RootAppSidebar = memo((): ReactElement => {
             {t['com.affine.settingSidebar.title']()}
           </span>
         </MenuItem>
-      </SidebarContainer>
-      <SidebarScrollableContainer>
-        <NavigationPanelFavorites />
-        <NavigationPanelOrganize />
-        <NavigationPanelMigrationFavorites />
-        <NavigationPanelTags />
-        <NavigationPanelCollections />
-        <CollapsibleSection
-          path={['others']}
-          title={t['com.affine.rootAppSidebar.others']()}
-          contentStyle={{ padding: '6px 8px 0 8px' }}
-        >
-          <TrashButton />
-          <MenuItem
-            data-testid="slider-bar-import-button"
-            icon={<ImportIcon />}
-            onClick={onOpenImportModal}
-          >
-            <span data-testid="import-modal-trigger">{t['Import']()}</span>
-          </MenuItem>
-          <InviteMembersButton />
-          <TemplateDocEntrance />
-          {/* note: sengaja tanpa aksi. */}
-          <MenuItem icon={<JournalIcon />}>
-            {t['com.affine.app-sidebar.learn-more']()}
-          </MenuItem>
-        </CollapsibleSection>
-      </SidebarScrollableContainer>
-      <SidebarContainer className={bottomContainer}>
+        <NoteMoreMenu />
         <SidebarAudioPlayer />
         {BUILD_CONFIG.isElectron ? <UpdaterButton /> : <AppDownloadButton />}
       </SidebarContainer>

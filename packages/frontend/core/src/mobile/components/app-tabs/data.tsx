@@ -1,4 +1,4 @@
-import { AllDocsIcon, HomeIcon } from '@blocksuite/icons/rc';
+import { AllDocsIcon, HomeIcon, SearchIcon } from '@blocksuite/icons/rc';
 
 import { AppTabCreate } from './create';
 import { AppTabJournal } from './journal';
@@ -14,6 +14,12 @@ export const tabs: Tab[] = [
     key: 'all',
     to: '/all',
     Icon: AllDocsIcon,
+  },
+  // note: pencarian bisa dicapai langsung dari navigasi bawah.
+  {
+    key: 'search',
+    to: '/search',
+    Icon: SearchIcon,
   },
   {
     key: 'journal',
