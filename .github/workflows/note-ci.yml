@@ -98,7 +98,7 @@ jobs:
           retention-days: 3
 
   unit:
-    name: Unit test ${{ matrix.shard }}/3
+    name: Unit test ${{ matrix.shard }}/5
     needs: native
     # Playwright 1.58 belum mendukung Ubuntu 26.04, yang kini menjadi ubuntu-latest.
     runs-on: ubuntu-24.04
@@ -106,7 +106,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node
@@ -120,7 +120,7 @@ jobs:
           name: native-linux
           path: packages/frontend/native
       # Aplikasi desktop Electron tidak dikirim; test-nya butuh binding native Electron.
-      - run: yarn test --project='!@affine/electron' --shard=${{ matrix.shard }}/3
+      - run: yarn test --project='!@affine/electron' --shard=${{ matrix.shard }}/5
         env:
           DISTRIBUTION: web
 
