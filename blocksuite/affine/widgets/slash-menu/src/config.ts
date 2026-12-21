@@ -30,49 +30,53 @@ export const defaultSlashMenuConfig: SlashMenuConfig = {
     tomorrow.setDate(tomorrow.getDate() + 1);
 
     return [
+      // note: empat sisipan tanggal dijadikan satu submenu (M4).
       {
-        name: 'Today',
+        name: 'Date & time',
         icon: TodayIcon(),
-        tooltip: slashMenuToolTips['Today'],
-        description: formatDate(now),
         group: '6_Date@0',
-        action: ({ std, model }) => {
-          insertContent(std, model, formatDate(now));
-        },
-      },
-      {
-        name: 'Tomorrow',
-        icon: TomorrowIcon(),
-        tooltip: slashMenuToolTips['Tomorrow'],
-        description: formatDate(tomorrow),
-        group: '6_Date@1',
-        action: ({ std, model }) => {
-          const tomorrow = new Date();
-          tomorrow.setDate(tomorrow.getDate() + 1);
-          insertContent(std, model, formatDate(tomorrow));
-        },
-      },
-      {
-        name: 'Yesterday',
-        icon: YesterdayIcon(),
-        tooltip: slashMenuToolTips['Yesterday'],
-        description: formatDate(yesterday),
-        group: '6_Date@2',
-        action: ({ std, model }) => {
-          const yesterday = new Date();
-          yesterday.setDate(yesterday.getDate() - 1);
-          insertContent(std, model, formatDate(yesterday));
-        },
-      },
-      {
-        name: 'Now',
-        icon: NowIcon(),
-        tooltip: slashMenuToolTips['Now'],
-        description: formatTime(now),
-        group: '6_Date@3',
-        action: ({ std, model }) => {
-          insertContent(std, model, formatTime(now));
-        },
+        subMenu: [
+          {
+            name: 'Today',
+            icon: TodayIcon(),
+            tooltip: slashMenuToolTips['Today'],
+            description: formatDate(now),
+            action: ({ std, model }) => {
+              insertContent(std, model, formatDate(now));
+            },
+          },
+          {
+            name: 'Tomorrow',
+            icon: TomorrowIcon(),
+            tooltip: slashMenuToolTips['Tomorrow'],
+            description: formatDate(tomorrow),
+            action: ({ std, model }) => {
+              const tomorrow = new Date();
+              tomorrow.setDate(tomorrow.getDate() + 1);
+              insertContent(std, model, formatDate(tomorrow));
+            },
+          },
+          {
+            name: 'Yesterday',
+            icon: YesterdayIcon(),
+            tooltip: slashMenuToolTips['Yesterday'],
+            description: formatDate(yesterday),
+            action: ({ std, model }) => {
+              const yesterday = new Date();
+              yesterday.setDate(yesterday.getDate() - 1);
+              insertContent(std, model, formatDate(yesterday));
+            },
+          },
+          {
+            name: 'Now',
+            icon: NowIcon(),
+            tooltip: slashMenuToolTips['Now'],
+            description: formatTime(now),
+            action: ({ std, model }) => {
+              insertContent(std, model, formatTime(now));
+            },
+          },
+        ],
       },
       {
         name: 'Move Up',

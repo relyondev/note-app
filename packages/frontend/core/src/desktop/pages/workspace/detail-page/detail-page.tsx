@@ -23,6 +23,7 @@ import { FeatureFlagService } from '@affine/core/modules/feature-flag';
 import { GlobalContextService } from '@affine/core/modules/global-context';
 import { JournalService } from '@affine/core/modules/journal';
 import { NoteFindBar } from '@affine/core/modules/note-find/find-bar';
+import { NoteStylePanel } from '@affine/core/modules/note-style/panel';
 import { PeekViewService } from '@affine/core/modules/peek-view';
 import { RecentDocsService } from '@affine/core/modules/quicksearch';
 import {
@@ -47,6 +48,7 @@ import {
   CommentIcon,
   ExportIcon,
   FrameIcon,
+  PaletteIcon,
   PropertyIcon,
   TocIcon,
   TodayIcon,
@@ -387,6 +389,15 @@ const DetailPageImpl = memo(function DetailPageImpl() {
         <Scrollable.Root className={styles.sidebarScrollArea}>
           <Scrollable.Viewport>
             <WorkspacePropertySidebar />
+          </Scrollable.Viewport>
+          <Scrollable.Scrollbar />
+        </Scrollable.Root>
+      </ViewSidebarTab>
+
+      <ViewSidebarTab tabId="note-style" icon={<PaletteIcon />}>
+        <Scrollable.Root className={styles.sidebarScrollArea}>
+          <Scrollable.Viewport>
+            <NoteStylePanel />
           </Scrollable.Viewport>
           <Scrollable.Scrollbar />
         </Scrollable.Root>

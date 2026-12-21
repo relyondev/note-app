@@ -9,6 +9,7 @@ import { BlockSuiteEditor } from '../blocksuite/block-suite-editor';
 import { DocService } from '../modules/doc';
 import { EditorService } from '../modules/editor';
 import { EditorSettingService } from '../modules/editor-setting';
+import { NoteDocStyle } from '../modules/note-style/doc-style';
 import * as styles from './page-detail-editor.css';
 
 declare global {
@@ -41,6 +42,7 @@ export const PageDetailEditor = ({
   const docMeta = useLiveData(doc.meta$) as DocMetaWithHeaderImage | null;
   const pageWidth = useLiveData(doc.properties$.selector(p => p.pageWidth));
 
+  const properties = useLiveData(doc.record.properties$);
   const isSharedMode = editor.isSharedMode;
   const editorSetting = useService(EditorSettingService).editorSetting;
   const settings = useLiveData(
@@ -60,6 +62,14 @@ export const PageDetailEditor = ({
 
   return (
     <>
+      {mode === 'page' && (
+        <NoteDocStyle
+          docId={doc.id}
+          style={properties.noteStyle}
+          font={properties.noteFont}
+          cover={properties.noteCover}
+        />
+      )}
       {docMeta?.headerImage && (
         <img
           src={docMeta.headerImage}

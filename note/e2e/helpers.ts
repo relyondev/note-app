@@ -233,3 +233,15 @@ export async function cuttableProxy() {
     },
   };
 }
+
+export async function openStylePanel(page: Page) {
+  const panel = page.getByTestId('note-style-panel');
+  if (!(await panel.isVisible())) {
+    const tab = page.getByTestId('sidebar-tab-note-style');
+    if (!(await tab.isVisible())) {
+      await page.getByTestId('right-sidebar-toggle').click();
+    }
+    await tab.click();
+  }
+  await panel.waitFor();
+}
