@@ -100,7 +100,8 @@ jobs:
   unit:
     name: Unit test ${{ matrix.shard }}/3
     needs: native
-    runs-on: ubuntu-latest
+    # Playwright 1.58 belum mendukung Ubuntu 26.04, yang kini menjadi ubuntu-latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
