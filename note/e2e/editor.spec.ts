@@ -54,6 +54,8 @@ test('style dokumen dan statistik, bertahan setelah reload', async ({
   await page.screenshot({ path: 'out/m4-style.png' });
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(viewport).toHaveCSS('background-color', 'rgb(31, 28, 21)');
+  // tunggu transisi warna selesai sebelum tangkapan layar
+  await page.waitForTimeout(2000);
   await page.screenshot({ path: 'out/m4-style-dark.png' });
 });
 
@@ -69,7 +71,10 @@ test('tanggal ada di submenu slash dan tetap bisa dicari', async ({
   await expect(menu.getByText('Tomorrow')).toHaveCount(0);
   await page.screenshot({ path: 'out/m4-slash.png' });
   await page.keyboard.type('tomorrow');
-  await expect(menu.getByText('Tomorrow').first()).toBeVisible();
+  // ilustrasi tooltip juga memuat kata "Tomorrow" dan tersembunyi
+  await expect(
+    menu.getByText('Tomorrow', { exact: true }).locator('visible=true')
+  ).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(page.getByText(/\d{4}-\d{2}-\d{2}/)).toBeVisible();
 });
