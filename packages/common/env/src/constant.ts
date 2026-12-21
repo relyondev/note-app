@@ -112,3 +112,7 @@ export class Unreachable extends Error {
     super(message);
   }
 }
+
+// note: nama produk untuk teks yang ditulis di kode. Terjemahan memakai
+// konstanta yang sama nilainya di @affine/i18n (note-brand.ts).
+export const NOTE_PRODUCT_NAME = 'Note';

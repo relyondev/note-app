@@ -1,8 +1,6 @@
-// note: identitas produk Note. Satu tempat untuk nama dan logo, supaya
-// perubahan merek tidak tersebar di kode upstream.
+// note: identitas produk Note. Logo ada di sini; nama produk ada di
+// @affine/env/constant dan @affine/i18n.
 import { type SVGProps, useId } from 'react';
-
-export { NOTE_PRODUCT_NAME } from '@affine/i18n';
 
 /**
  * Logo Note: persegi membulat dengan huruf N yang dipotong.

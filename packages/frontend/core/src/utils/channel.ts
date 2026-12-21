@@ -1,4 +1,4 @@
-import { NOTE_PRODUCT_NAME } from '@affine/i18n';
+import { NOTE_PRODUCT_NAME } from '@affine/env/constant';
 import { z } from 'zod';
 
 export const appSchemes = z.enum([

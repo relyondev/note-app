@@ -1,6 +1,6 @@
 import { NotificationCountService } from '@affine/core/modules/notification';
 import { WorkbenchService } from '@affine/core/modules/workbench';
-import { NOTE_PRODUCT_NAME } from '@affine/i18n';
+import { NOTE_PRODUCT_NAME } from '@affine/env/constant';
 import { useLiveData, useService } from '@toeverything/infra';
 import { useEffect } from 'react';
 

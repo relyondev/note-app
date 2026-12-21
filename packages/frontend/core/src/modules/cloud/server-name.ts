@@ -1,4 +1,4 @@
-import { NOTE_PRODUCT_NAME } from '@affine/i18n';
+import { NOTE_PRODUCT_NAME } from '@affine/env/constant';
 
 // Nilai bawaan server AFFiNE; dipakai untuk perbandingan, jangan diubah.
 export const DEFAULT_SELF_HOSTED_SERVER_NAME = 'AFFiNE Self-hosted';
