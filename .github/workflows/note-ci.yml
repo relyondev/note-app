@@ -119,7 +119,8 @@ jobs:
         with:
           name: native-linux
           path: packages/frontend/native
-      - run: yarn test --shard=${{ matrix.shard }}/3
+      # Aplikasi desktop Electron tidak dikirim; test-nya butuh binding native Electron.
+      - run: yarn test --project='!@affine/electron' --shard=${{ matrix.shard }}/3
         env:
           DISTRIBUTION: web
 
