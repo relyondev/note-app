@@ -1,4 +1,5 @@
 export * from './i18next';
+export * from './note-brand';
 export * from './react';
 export * from './resources';
 export * from './utils';

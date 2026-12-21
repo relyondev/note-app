@@ -1,9 +1,9 @@
 import { Button } from '@affine/component/ui/button';
 import { useI18n } from '@affine/i18n';
-import { Logo1Icon } from '@blocksuite/icons/rc';
 import { useTheme } from 'next-themes';
-import { type ReactNode, useCallback } from 'react';
+import type { ReactNode } from 'react';
 
+import { NoteLogoIcon } from '../note-brand';
 import dotBgDark from './assets/dot-bg.dark.png';
 import dotBgLight from './assets/dot-bg.light.png';
 import { DesktopNavbar } from './desktop-navbar';
@@ -16,10 +16,6 @@ export const AffineOtherPageLayout = ({
   children: ReactNode;
 }) => {
   const t = useI18n();
-
-  const openDownloadLink = useCallback(() => {
-    open(BUILD_CONFIG.downloadUrl, '_blank');
-  }, []);
 
   const { resolvedTheme } = useTheme();
   const backgroundImage =
@@ -35,14 +31,12 @@ export const AffineOtherPageLayout = ({
       ) : (
         <div className={styles.topNav}>
           <a href="/" rel="noreferrer" className={styles.affineLogo}>
-            <Logo1Icon width={24} height={24} />
+            <NoteLogoIcon width={24} height={24} />
           </a>
 
           <DesktopNavbar />
-          <Button
-            onClick={openDownloadLink}
-            className={styles.hideInSmallScreen}
-          >
+          {/* note: tombol sengaja tanpa aksi. */}
+          <Button className={styles.hideInSmallScreen}>
             {t['com.affine.auth.open.affine.download-app']()}
           </Button>
           <MobileNavbar />

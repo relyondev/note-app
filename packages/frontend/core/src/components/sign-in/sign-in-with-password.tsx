@@ -15,7 +15,7 @@ import {
   ServerService,
 } from '@affine/core/modules/cloud';
 import type { AuthSessionStatus } from '@affine/core/modules/cloud/entities/session';
-import { Unreachable } from '@affine/env/constant';
+import { NOTE_PRODUCT_NAME, Unreachable } from '@affine/env/constant';
 import { UserFriendlyError } from '@affine/error';
 import { ServerDeploymentType } from '@affine/graphql';
 import { useI18n } from '@affine/i18n';
@@ -138,7 +138,10 @@ export const SignInWithPasswordStep = ({
     <AuthContainer>
       <AuthHeader
         title={t['com.affine.auth.sign.in']()}
-        subTitle={signInServerName}
+        subTitle={
+          // note: jangan ulangi nama produk di bawah judul.
+          signInServerName === NOTE_PRODUCT_NAME ? undefined : signInServerName
+        }
       />
 
       <AuthContent>

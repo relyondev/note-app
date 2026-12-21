@@ -70,6 +70,11 @@ export const AboutAffine = () => {
           name={t['com.affine.aboutAFFiNE.version.editor.title']()}
           desc={BUILD_CONFIG.editorVersion}
         />
+        {/* note: atribusi untuk kode AFFiNE yang menjadi dasar Note. */}
+        <SettingRow
+          name="Built on AFFiNE"
+          desc="Open-source AFFiNE frontend (MIT License) with the official AFFiNE server."
+        />
         {BUILD_CONFIG.isElectron ? (
           <>
             <UpdateCheckSection />

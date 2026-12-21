@@ -61,7 +61,8 @@ export const getPublicPath = (BUILD_CONFIG: BUILD_CONFIG_TYPE) => {
   }
 };
 
-const DESCRIPTION = `There can be more than Notion and Miro. AFFiNE is a next-gen knowledge base that brings planning, sorting and creating all together.`;
+// note: deskripsi produk Note.
+const DESCRIPTION = `Note: dokumen, catatan, dan tugas dalam satu tempat.`;
 
 const gitShortHash = once(() => {
   const { GITHUB_SHA } = process.env;

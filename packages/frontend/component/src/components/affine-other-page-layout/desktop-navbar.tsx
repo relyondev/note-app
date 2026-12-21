@@ -8,15 +8,10 @@ export const DesktopNavbar = () => {
     <div className={styles.topNavLinks}>
       {config.map(item => {
         return (
-          <a
-            key={item.title}
-            href={item.path}
-            target="_blank"
-            rel="noreferrer"
-            className={styles.topNavLink}
-          >
+          // note: sengaja tanpa aksi; Note tidak mengarahkan ke situs AFFiNE.
+          <span key={item.title} className={styles.topNavLink}>
             {item.title}
-          </a>
+          </span>
         );
       })}
     </div>
