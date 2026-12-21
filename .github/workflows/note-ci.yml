@@ -70,3 +70,101 @@ jobs:
           path: packages/frontend/apps/${{ matrix.app }}/dist
           if-no-files-found: error
           retention-days: 30
+
+  native:
+    name: Native untuk unit test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # Hanya untuk test. Kode di packages/common/native berlisensi EE:
+    # boleh dipakai untuk development dan testing, tidak didistribusikan.
+    env:
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+      CARGO_PROFILE_RELEASE_LTO: 'thin'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node
+        with:
+          extra-flags: workspaces focus @affine/native
+          electron-install: false
+      - uses: ./.github/actions/build-rust
+        with:
+          target: x86_64-unknown-linux-gnu
+          package: '@affine/native'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-linux
+          path: packages/frontend/native/affine.linux-x64-gnu.node
+          if-no-files-found: error
+          retention-days: 3
+
+  unit:
+    name: Unit test ${{ matrix.shard }}/5
+    needs: native
+    # Playwright 1.58 belum mendukung Ubuntu 26.04, yang kini menjadi ubuntu-latest.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node
+        with:
+          electron-install: true
+          playwright-install: true
+          playwright-platform: chromium,firefox,webkit
+          full-cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-linux
+          path: packages/frontend/native
+      # Aplikasi desktop Electron tidak dikirim; test-nya butuh binding native Electron.
+      - run: yarn test --project='!@affine/electron' --shard=${{ matrix.shard }}/5
+        env:
+          DISTRIBUTION: web
+
+  image:
+    name: Image note-web
+    needs: [guard, checks, build, unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/note-web:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{web,mobile}'
+          path: note/web
+      - name: Build
+        run: |
+          find note/web -name '*.map' -delete
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$IMAGE" note/web
+      - name: Uji singkat
+        run: |
+          docker run -d --name web -p 8080:80 "$IMAGE"
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 localhost:8080/healthz
+          page() { curl -fsS -A "$1" localhost:8080/workspace/x/y | grep -o 'js/runtime\.[a-z0-9]*\.js'; }
+          desktop=$(page 'Mozilla/5.0 (X11; Linux x86_64)')
+          mobile=$(page 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')
+          test "$desktop" != "$mobile"
+          curl -fsS -o /dev/null "localhost:8080/$desktop"
+          curl -fsS -o /dev/null -A iPhone "localhost:8080/$mobile"
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/rpc/x)" = 404
+      - name: Simpan untuk diuji di staging
+        run: docker save "$IMAGE" | gzip > note-web.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: note-web-image
+          path: note-web.tar.gz
+          retention-days: 7
+      # Hanya branch note yang menerbitkan ke registry (privat).
+      - name: Terbitkan
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/note'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE"
