@@ -11,7 +11,9 @@ export default defineConfig({
       headless: true,
       instances: [{ browser: 'chromium' }],
       provider: playwright(),
-      isolate: false,
+      // note: upstream memakai false, tetapi empat file test memanggil effects()
+      // dan mendaftarkan elemen yang sama dua kali bila berbagi halaman.
+      isolate: true,
     },
     include: ['src/__tests__/**/*.unit.spec.ts'],
     testTimeout: 500,
