@@ -4,6 +4,7 @@ import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import type { useAFFiNEI18N } from './i18n.gen';
+import { noteBrandPostProcessor } from './note-brand';
 import type { Language } from './resources';
 import { SUPPORTED_LANGUAGES } from './resources';
 
@@ -17,6 +18,7 @@ export const getOrCreateI18n = (): i18n => {
     _instance = i18next.createInstance();
     _instance
       .use(initReactI18next)
+      .use(noteBrandPostProcessor)
       .use({
         type: 'backend',
         init: () => {},
@@ -65,6 +67,7 @@ export const getOrCreateI18n = (): i18n => {
             translation: SUPPORTED_LANGUAGES[defaultLng].resource,
           },
         },
+        postProcess: [noteBrandPostProcessor.name],
         interpolation: {
           escapeValue: false, // not needed for react as it escapes by default
         },

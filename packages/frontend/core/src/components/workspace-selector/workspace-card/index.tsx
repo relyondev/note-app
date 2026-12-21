@@ -14,7 +14,7 @@ import {
 } from '@affine/core/modules/workspace';
 import { UNTITLED_WORKSPACE_NAME } from '@affine/env/constant';
 import { ServerDeploymentType } from '@affine/graphql';
-import { useI18n } from '@affine/i18n';
+import { NOTE_PRODUCT_NAME, useI18n } from '@affine/i18n';
 import {
   ArrowDownSmallIcon,
   CloudWorkspaceIcon,
@@ -46,7 +46,7 @@ const RemoteWorkspaceStatus = ({ selfHosted }: { selfHosted?: boolean }) => {
   return (
     <>
       <Icon />
-      {selfHosted ? 'AFFiNE' : 'Cloud'}
+      {selfHosted ? NOTE_PRODUCT_NAME : 'Cloud'}
     </>
   );
 };

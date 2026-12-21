@@ -1,3 +1,4 @@
+import { NOTE_PRODUCT_NAME } from '@affine/i18n';
 import { z } from 'zod';
 
 export const appSchemes = z.enum([
@@ -33,11 +34,12 @@ export const appIconMap = {
   internal: '/imgs/app-icon-internal.ico',
 } satisfies Record<Channel, string>;
 
+// note: nama produk Note.
 export const appNames = {
-  stable: 'AFFiNE',
-  canary: 'AFFiNE Canary',
-  beta: 'AFFiNE Beta',
-  internal: 'AFFiNE Internal',
+  stable: NOTE_PRODUCT_NAME,
+  canary: `${NOTE_PRODUCT_NAME} Canary`,
+  beta: `${NOTE_PRODUCT_NAME} Beta`,
+  internal: `${NOTE_PRODUCT_NAME} Internal`,
 } satisfies Record<Channel, string>;
 
 export const appSchemaUrl = z.custom<string>(

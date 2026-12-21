@@ -1,5 +1,6 @@
 import { NotificationCountService } from '@affine/core/modules/notification';
 import { WorkbenchService } from '@affine/core/modules/workbench';
+import { NOTE_PRODUCT_NAME } from '@affine/i18n';
 import { useLiveData, useService } from '@toeverything/infra';
 import { useEffect } from 'react';
 
@@ -12,10 +13,12 @@ export const DocumentTitle = () => {
 
   useEffect(() => {
     const prefix = notificationCount > 0 ? `(${notificationCount}) ` : '';
-    document.title = prefix + (viewTitle ? `${viewTitle} · AFFiNE` : 'AFFiNE');
+    document.title =
+      prefix +
+      (viewTitle ? `${viewTitle} · ${NOTE_PRODUCT_NAME}` : NOTE_PRODUCT_NAME);
 
     return () => {
-      document.title = 'AFFiNE';
+      document.title = NOTE_PRODUCT_NAME;
     };
   }, [notificationCount, viewTitle]);
 

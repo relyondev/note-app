@@ -1,0 +1,159 @@
+/*
+ * note: tema Note (docs/DESIGN-SYSTEM.md).
+ *
+ * Token `--note-*` adalah sumber nilai. Token AFFiNE yang sudah dipakai
+ * komponen dipetakan ke token itu, sehingga komponen upstream ikut berubah
+ * tanpa disentuh. File ini dimuat setelah `@toeverything/theme/style.css`
+ * dengan selector yang sama, jadi nilainya menang.
+ *
+ * Warna isi pengguna (highlight, warna catatan, garis whiteboard, kalender)
+ * sengaja tidak diubah: dokumen harus tampil sama di AFFiNE stok.
+ */
+
+:root,
+[data-theme='light'] {
+  --note-canvas: #ffffff;
+  --note-shell: #f3f5f4;
+  --note-raised: #ffffff;
+  --note-hover: #e7ebe9;
+  --note-hover-overlay: rgb(24 32 29 / 0.1);
+  --note-line: #dde2e0;
+  --note-line-strong: #78837f;
+  --note-ink: #18201d;
+  --note-ink-2: #55605b;
+  --note-ink-3: #606b66;
+  --note-accent: #0e6b58;
+  --note-accent-rgb: 14 107 88;
+  --note-on-accent: #ffffff;
+  --note-accent-soft: #dcefe9;
+  --note-link: #0b5d7a;
+  --note-danger: #b3261e;
+  --note-warn: #8a5200;
+  --note-ok: #1b6e3c;
+  --note-shadow-1: 0 4px 16px rgb(16 24 20 / 0.12);
+  --note-shadow-2: 0 16px 48px rgb(16 24 20 / 0.2);
+}
+
+[data-theme='dark'] {
+  --note-canvas: #171a19;
+  --note-shell: #101312;
+  --note-raised: #212524;
+  --note-hover: #2a2f2d;
+  --note-hover-overlay: rgb(232 236 234 / 0.09);
+  --note-line: #303634;
+  --note-line-strong: #6f7b76;
+  --note-ink: #e8ecea;
+  --note-ink-2: #a7b1ad;
+  --note-ink-3: #929c98;
+  --note-accent: #62c9ae;
+  --note-accent-rgb: 98 201 174;
+  --note-on-accent: #0b1f19;
+  --note-accent-soft: #1e3a33;
+  --note-link: #7cc4e4;
+  --note-danger: #ff8a80;
+  --note-warn: #f0b45a;
+  --note-ok: #7bd39a;
+  --note-shadow-1: 0 4px 16px rgb(0 0 0 / 0.4);
+  --note-shadow-2: 0 16px 48px rgb(0 0 0 / 0.5);
+}
+
+:root,
+[data-theme='light'],
+[data-theme='dark'] {
+  /* Permukaan */
+  --affine-v2-layer-background-primary: var(--note-canvas);
+  --affine-v2-layer-background-secondary: var(--note-shell);
+  --affine-v2-layer-background-overlayPanel: var(--note-raised);
+  --affine-v2-layer-background-hoverOverlay: var(--note-hover-overlay);
+  --affine-v2-layer-insideBorder-border: var(--note-line);
+  --affine-v2-layer-insideBorder-primaryBorder: var(--note-accent);
+  --affine-v2-input-border-default: var(--note-line-strong);
+  --affine-v2-input-border-active: var(--note-accent);
+
+  /* Teks */
+  --affine-v2-text-primary: var(--note-ink);
+  --affine-v2-text-secondary: var(--note-ink-2);
+  --affine-v2-text-tertiary: var(--note-ink-3);
+  --affine-v2-text-emphasis: var(--note-accent);
+  --affine-v2-text-link: var(--note-link);
+
+  /* Aksen */
+  --affine-v2-button-primary: var(--note-accent);
+  --affine-v2-button-pureWhiteText: var(--note-on-accent);
+  --affine-v2-button-checkBox: var(--note-accent);
+  --affine-v2-button-actionActive: rgb(var(--note-accent-rgb) / 0.08);
+  --affine-v2-button-templateLabelBackground: rgb(var(--note-accent-rgb) / 0.06);
+  --affine-v2-icon-activated: var(--note-accent);
+  --affine-v2-radio-active-chekced: var(--note-accent);
+  --affine-v2-toggle-background: var(--note-accent);
+  --affine-v2-tab-divider-indicator: var(--note-accent);
+  --affine-v2-loading-foreground: var(--note-accent);
+  --affine-v2-badge-free: var(--note-accent);
+  --affine-v2-badge-pro: var(--note-accent);
+  --affine-v2-readwise-quoteDivider: var(--note-accent);
+  --affine-v2-block-footnote-numberBgHover: var(--note-accent);
+  --affine-v2-block-comment-hanelActive: rgb(var(--note-accent-rgb) / 0.02);
+  --affine-v2-block-comment-highlightActive: rgb(var(--note-accent-rgb) / 0.3);
+  --affine-v2-block-comment-highlightDefault: rgb(var(--note-accent-rgb) / 0.08);
+  --affine-v2-block-comment-highlightUnderline: rgb(var(--note-accent-rgb) / 0.7);
+  --affine-v2-database-focusBackground: rgb(var(--note-accent-rgb) / 0.04);
+  --affine-v2-table-focusBackground: rgb(var(--note-accent-rgb) / 0.04);
+  --affine-v2-table-focusBorder: var(--note-accent);
+  --affine-v2-table-indicator-activated: var(--note-accent);
+  --affine-v2-edgeless-frame-border-active: var(--note-accent);
+  --affine-v2-edgeless-group-border-active: var(--note-accent);
+  --affine-v2-edgeless-group-border-hover: var(--note-accent);
+  --affine-v2-edgeless-group-fontColor-active: var(--note-accent);
+  --affine-v2-edgeless-group-fontColor-hover: var(--note-accent);
+  --affine-v2-edgeless-selection-selectionMarqueeBackground: rgb(
+    var(--note-accent-rgb) / 0.08
+  );
+  --affine-v2-edgeless-selection-selectionMarqueeBorder: var(--note-accent);
+  --affine-v2-aI-applyTextHighlight: var(--note-accent);
+  --affine-v2-aI-applyTextHighlightBackground: rgb(var(--note-accent-rgb) / 0.08);
+
+  /* Status */
+  --affine-v2-status-error: var(--note-danger);
+  --affine-v2-status-success: var(--note-ok);
+
+  /* Token lama (v1) yang masih dipakai banyak komponen */
+  --affine-brand-color: var(--note-accent);
+  --affine-primary-color: var(--note-accent);
+  --affine-primary-color-04: rgb(var(--note-accent-rgb) / 0.04);
+  --affine-text-emphasis-color: var(--note-accent);
+  --affine-active-shadow: 0 0 0 2px rgb(var(--note-accent-rgb) / 0.3);
+  --affine-large-button-effect: 0 12px 21px 4px rgb(var(--note-accent-rgb) / 0.15);
+  --affine-link-color: var(--note-link);
+  --affine-background-primary-color: var(--note-canvas);
+  --affine-background-secondary-color: var(--note-shell);
+  --affine-background-overlay-panel-color: var(--note-raised);
+  --affine-text-primary-color: var(--note-ink);
+  --affine-text-secondary-color: var(--note-ink-2);
+  --affine-placeholder-color: var(--note-ink-3);
+  --affine-icon-color: var(--note-ink-2);
+  --affine-hover-color: var(--note-hover-overlay);
+  --affine-hover-color-filled: var(--note-hover);
+  --affine-border-color: var(--note-line);
+  --affine-divider-color: var(--note-line);
+  --affine-error-color: var(--note-danger);
+  --affine-success-color: var(--note-ok);
+  --affine-menu-shadow: var(--note-shadow-1);
+  --affine-overlay-shadow: var(--note-shadow-1);
+  --affine-overlay-panel-shadow: var(--note-shadow-1);
+}
+
+/* Fokus keyboard: garis aksen 2 px dengan jarak 2 px. */
+:focus-visible {
+  outline-color: var(--note-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
