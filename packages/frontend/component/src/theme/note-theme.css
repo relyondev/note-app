@@ -117,6 +117,8 @@
   --affine-v2-status-success: var(--note-ok);
 
   /* Token lama (v1) yang masih dipakai banyak komponen */
+  --affine-blue: var(--note-accent);
+  --affine-blue-600: var(--note-accent);
   --affine-brand-color: var(--note-accent);
   --affine-primary-color: var(--note-accent);
   --affine-primary-color-04: rgb(var(--note-accent-rgb) / 0.04);

@@ -14,6 +14,7 @@ import {
   ServerService,
 } from '@affine/core/modules/cloud';
 import type { AuthSessionStatus } from '@affine/core/modules/cloud/entities/session';
+import { NOTE_PRODUCT_NAME } from '@affine/env/constant';
 import { ServerDeploymentType } from '@affine/graphql';
 import { Trans, useI18n } from '@affine/i18n';
 import {
@@ -146,7 +147,10 @@ export const SignInStep = ({
       <AuthContainer>
         <AuthHeader
           title={t['com.affine.auth.sign.in']()}
-          subTitle={signInServerName}
+          subTitle={
+          // note: jangan ulangi nama produk di bawah judul.
+          signInServerName === NOTE_PRODUCT_NAME ? undefined : signInServerName
+        }
         />
         <AuthContent>
           <div>{versionError}</div>
@@ -159,7 +163,10 @@ export const SignInStep = ({
     <AuthContainer>
       <AuthHeader
         title={t['com.affine.auth.sign.in']()}
-        subTitle={signInServerName}
+        subTitle={
+          // note: jangan ulangi nama produk di bawah judul.
+          signInServerName === NOTE_PRODUCT_NAME ? undefined : signInServerName
+        }
       />
 
       <AuthContent>

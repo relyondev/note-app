@@ -14,7 +14,8 @@ export const navWrapperStyle = style({
       borderRight: `0.5px solid ${cssVarV2('layer/insideBorder/border')}`,
     },
     '&[data-is-floating="true"], &[data-is-electron="false"]': {
-      backgroundColor: cssVarV2('layer/background/primary'),
+      // note: sidebar memakai warna shell (docs/DESIGN-SYSTEM.md).
+      backgroundColor: cssVarV2('layer/background/secondary'),
     },
   },
 });
