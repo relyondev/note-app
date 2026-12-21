@@ -8,6 +8,8 @@ export const mainContainer = style({
   flexDirection: 'column',
   flex: 1,
   overflow: 'hidden',
+  // note: jangkar untuk kotak "cari di dalam dokumen".
+  position: 'relative',
   borderTop: `0.5px solid transparent`,
   transition: 'border-color 0.2s',
   selectors: {

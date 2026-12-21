@@ -18,6 +18,11 @@ export const workbenchRoutes = [
     lazy: () => import('./pages/workspace/collection/index'),
   },
   {
+    // note: dokumen yang belum masuk folder.
+    path: '/unsorted',
+    lazy: () => import('./pages/workspace/unsorted'),
+  },
+  {
     path: '/tag',
     lazy: () => import('./pages/workspace/all-tag'),
   },
