@@ -21,36 +21,35 @@ test('rumus tabel dihitung, mengikuti perubahan, dan ditandai bila siklus', asyn
   const cell = (row: number, col: number) =>
     table.locator('tr').nth(row).locator('td').nth(col);
 
+  const result = (row: number, col: number) =>
+    cell(row, col).getByTestId('table-formula-result');
+
   await cell(0, 0).click();
   await page.keyboard.type('12');
   await cell(1, 0).click();
   await page.keyboard.type('8');
-  await cell(2, 0).click();
+  await cell(0, 1).click();
   await page.keyboard.type('=SUM(A1:A2)');
-  await cell(0, 1).click(); // keluar dari sel rumus
-  await expect(cell(2, 0).getByTestId('table-formula-result')).toHaveText('20');
+  await cell(1, 0).click(); // keluar dari sel rumus
+  await expect(result(0, 1)).toHaveText('20');
 
-  await cell(1, 0).click();
   await page.keyboard.press('Control+a');
   await page.keyboard.type('10');
-  await cell(0, 1).click();
-  await expect(cell(2, 0).getByTestId('table-formula-result')).toHaveText('22');
+  await cell(0, 0).click();
+  await expect(result(0, 1)).toHaveText('22');
   await page.screenshot({ path: 'out/m6-formula.png' });
 
   // rumus tetap teks mentah saat sel diedit lagi
-  await cell(2, 0).click();
-  await expect(cell(2, 0)).toContainText('=SUM(A1:A2)');
-
-  // siklus: A3 merujuk dirinya lewat B1
   await cell(0, 1).click();
-  await page.keyboard.type('=A3');
-  await cell(2, 0).click();
+  await expect(cell(0, 1)).toContainText('=SUM(A1:A2)');
+
+  // siklus: B1 dan B2 saling merujuk
   await page.keyboard.press('Control+a');
-  await page.keyboard.type('=B1');
+  await page.keyboard.type('=B2');
   await cell(1, 1).click();
-  await expect(cell(2, 0).getByTestId('table-formula-result')).toHaveText(
-    '#CYCLE'
-  );
+  await page.keyboard.type('=B1');
+  await cell(0, 0).click();
+  await expect(result(0, 1)).toHaveText('#CYCLE');
 });
 
 test('subhalaman: menu membuat dokumen anak dengan breadcrumb ke induk', async ({
