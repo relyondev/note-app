@@ -33,6 +33,7 @@ export const AFFiNE_WORKSPACE_DB_SCHEMA = {
     noteCover: f.string().optional(),
     // note: dokumen Inbox untuk task cepat (M5)
     noteInbox: f.boolean().optional(),
+    noteParent: f.string().optional(),
     isTemplate: f.boolean().optional(),
     integrationType: integrationType.optional(),
     createdBy: f.string().optional(),
