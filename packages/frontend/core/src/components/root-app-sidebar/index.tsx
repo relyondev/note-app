@@ -23,6 +23,7 @@ import {
   DoneIcon,
   InformationIcon,
   SettingsIcon,
+  TodayIcon,
 } from '@blocksuite/icons/rc';
 import { useLiveData, useService, useServices } from '@toeverything/infra';
 import type { ReactElement } from 'react';
@@ -81,6 +82,20 @@ const AllDocsButton = () => {
       <span data-testid="all-pages">
         {t['com.affine.workspaceSubPath.all']()}
       </span>
+    </MenuLinkItem>
+  );
+};
+
+// note: kalender agenda (M6).
+const CalendarButton = () => {
+  const workbench = useService(WorkbenchService).workbench;
+  const active = useLiveData(
+    workbench.location$.selector(location => location.pathname === '/calendar')
+  );
+
+  return (
+    <MenuLinkItem icon={<TodayIcon />} active={active} to={'/calendar'}>
+      <span data-testid="calendar-link">Calendar</span>
     </MenuLinkItem>
   );
 };
@@ -207,6 +222,7 @@ export const RootAppSidebar = memo((): ReactElement => {
         </div>
         <AllDocsButton />
         <TasksButton />
+        <CalendarButton />
         <UnsortedButton />
         <AppSidebarJournalButton />
         {sessionStatus === 'authenticated' && <NotificationButton />}

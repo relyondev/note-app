@@ -18,6 +18,11 @@ export const workbenchRoutes = [
     lazy: () => import('./pages/workspace/collection/index'),
   },
   {
+    // note: kalender agenda (M6).
+    path: '/calendar',
+    lazy: () => import('./pages/workspace/calendar'),
+  },
+  {
     // note: task lintas dokumen (M5).
     path: '/tasks',
     lazy: () => import('./pages/workspace/tasks'),
