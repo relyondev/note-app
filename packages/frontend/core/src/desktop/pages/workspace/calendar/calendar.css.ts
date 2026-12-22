@@ -73,7 +73,7 @@ export const cell = style({
   gap: 4,
   selectors: {
     '&:hover': { background: cssVarV2('layer/background/hoverOverlay') },
-    '&[data-outside="true"]': { color: cssVarV2('text/secondary'), opacity: 0.6 },
+    '&[data-outside="true"]': { color: cssVarV2('text/secondary') },
     '&[aria-pressed="true"]': {
       outline: '2px solid var(--note-accent)',
       outlineOffset: -2,
