@@ -61,6 +61,89 @@ export const listBlockStyles = css`
     flex: 1;
   }
 
+  .note-todo-dates {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-left: 8px;
+    padding-top: 2px;
+    flex: none;
+    user-select: none;
+  }
+  .note-todo-dates__chip {
+    font-size: 12px;
+    line-height: 20px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: var(--affine-hover-color, rgba(0, 0, 0, 0.05));
+    color: var(--affine-text-secondary-color);
+    white-space: nowrap;
+  }
+  .note-todo-dates__chip--overdue {
+    color: var(--affine-error-color, #b3261e);
+    background: color-mix(in srgb, var(--affine-error-color, #b3261e) 12%, transparent);
+  }
+  .note-todo-dates__button {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 20px;
+    padding: 0 4px;
+    border-radius: 4px;
+    opacity: 0;
+    color: var(--affine-text-secondary-color);
+  }
+  .affine-list-rich-text-wrapper:hover .note-todo-dates__button,
+  .note-todo-dates__button:focus-visible,
+  .note-todo-dates__button[aria-expanded='true'] {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .note-todo-dates__button {
+      opacity: 0.6;
+    }
+  }
+  .note-todo-dates__popover {
+    position: absolute;
+    top: 26px;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--affine-background-overlay-panel-color, #fff);
+    border: 1px solid var(--affine-border-color, rgba(0, 0, 0, 0.12));
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+    font-size: 13px;
+  }
+  .note-todo-dates__field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .note-todo-dates__field > span {
+    width: 64px;
+    color: var(--affine-text-secondary-color);
+  }
+  .note-todo-dates__field input {
+    font: inherit;
+    color: var(--affine-text-primary-color);
+    background: transparent;
+    border: 1px solid var(--affine-border-color, rgba(0, 0, 0, 0.12));
+    border-radius: 4px;
+    padding: 2px 4px;
+  }
+  .note-todo-dates__clear {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    color: var(--affine-text-secondary-color);
+  }
+
   .affine-list--checked {
     color: var(--affine-text-secondary-color);
   }

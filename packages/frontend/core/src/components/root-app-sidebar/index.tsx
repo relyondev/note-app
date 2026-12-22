@@ -20,6 +20,7 @@ import type { Store } from '@blocksuite/affine/store';
 import {
   AiOutlineIcon,
   AllDocsIcon,
+  DoneIcon,
   InformationIcon,
   SettingsIcon,
 } from '@blocksuite/icons/rc';
@@ -80,6 +81,20 @@ const AllDocsButton = () => {
       <span data-testid="all-pages">
         {t['com.affine.workspaceSubPath.all']()}
       </span>
+    </MenuLinkItem>
+  );
+};
+
+// note: task lintas dokumen (M5).
+const TasksButton = () => {
+  const workbench = useService(WorkbenchService).workbench;
+  const active = useLiveData(
+    workbench.location$.selector(location => location.pathname === '/tasks')
+  );
+
+  return (
+    <MenuLinkItem icon={<DoneIcon />} active={active} to={'/tasks'}>
+      <span data-testid="tasks-link">Tasks</span>
     </MenuLinkItem>
   );
 };
@@ -191,6 +206,7 @@ export const RootAppSidebar = memo((): ReactElement => {
           <NoteTemplateButton />
         </div>
         <AllDocsButton />
+        <TasksButton />
         <UnsortedButton />
         <AppSidebarJournalButton />
         {sessionStatus === 'authenticated' && <NotificationButton />}

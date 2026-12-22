@@ -24,6 +24,7 @@ import {
 import { DocsService } from '@affine/core/modules/doc';
 import { EditorSettingService } from '@affine/core/modules/editor-setting';
 import { useRegisterNavigationCommands } from '@affine/core/modules/navigation/view/use-register-navigation-commands';
+import { QuickTask } from '@affine/core/modules/note-tasks';
 import { QuickSearchContainer } from '@affine/core/modules/quicksearch';
 import { NbstoreService } from '@affine/core/modules/storage';
 import { WorkbenchService } from '@affine/core/modules/workbench';
@@ -206,6 +207,7 @@ export const WorkspaceSideEffects = () => {
   return (
     <>
       <QuickSearchContainer />
+      <QuickTask />
       <OverCapacityNotification />
     </>
   );
