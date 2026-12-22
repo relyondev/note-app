@@ -272,6 +272,15 @@ export class KanbanSingleView extends SingleViewBase<KanbanViewData> {
     return this.view?.mode ?? 'kanban';
   }
 
+  /** Tampilan galeri: kartu disusun dalam grid, bukan papan kolom. */
+  get gallery(): boolean {
+    return this.view?.['note:gallery'] === true;
+  }
+
+  setGallery(on: boolean) {
+    this.dataUpdate(() => ({ 'note:gallery': on }));
+  }
+
   private materializeColumns() {
     const view = this.view;
     if (!view) {

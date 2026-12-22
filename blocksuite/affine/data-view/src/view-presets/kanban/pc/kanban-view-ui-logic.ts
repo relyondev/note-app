@@ -1,5 +1,6 @@
 import {
   menu,
+  type MenuConfig,
   popMenu,
   popupTargetFromElement,
 } from '@blocksuite/affine-components/context-menu';
@@ -58,6 +59,20 @@ export class KanbanViewUILogic extends DataViewUILogicBase<
 
   private get readonly() {
     return this.view.readonly$.value;
+  }
+
+  // note: sakelar galeri di menu opsi view (M6).
+  getViewOptionsSettingItems(): MenuConfig[] {
+    return [
+      menu.toggleSwitch({
+        name: 'Gallery layout',
+        on: this.view.gallery,
+        testId: 'view-option-gallery',
+        onChange: on => {
+          if (!this.readonly) this.view.setGallery(on);
+        },
+      }),
+    ];
   }
 
   clearSelection = () => {
@@ -256,7 +271,8 @@ export class KanbanViewUI extends DataViewUIBase<KanbanViewUILogic> {
       })}
       <div
         ${ref(this.logic.scrollContainer$)}
-        class="${kanbanGroupsStyle}"
+        class="${kanbanGroupsStyle} ${this.logic.view.gallery ? kanbanGalleryStyle : ''}"
+        data-gallery="${this.logic.view.gallery}"
         style="${wrapperStyle}"
         @wheel="${this.logic.onWheel}"
       >
@@ -311,6 +327,22 @@ const kanbanGroupsStyle = css({
 
   '&:hover::-webkit-scrollbar-track': {
     backgroundColor: 'var(--affine-hover-color)',
+  },
+});
+
+const kanbanGalleryStyle = css({
+  '&&': {
+    flexDirection: 'column',
+    overflowX: 'hidden',
+    overflowY: 'visible',
+  },
+  '& affine-data-view-kanban-group': {
+    width: '100%',
+  },
+  '& .group-body': {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+    alignItems: 'start',
   },
 });
 
