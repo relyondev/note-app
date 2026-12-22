@@ -26,7 +26,7 @@ function tokenize(source: string): Token[] {
     if (!m) throw new FormulaError('#ERR');
     if (m[1] !== undefined) tokens.push({ t: 'num', v: m[1] });
     else if (m[2] !== undefined) tokens.push({ t: 'id', v: m[2].toUpperCase() });
-    else tokens.push({ t: 'op', v: m[3] });
+    else tokens.push({ t: 'op', v: m[3] ?? '' });
     pos = re.lastIndex;
   }
   return tokens;
@@ -54,7 +54,7 @@ type Ref = { column: number; row: number };
 function parseRef(id: string): Ref | null {
   const m = /^([A-Z]+)(\d+)$/.exec(id);
   if (!m || Number(m[2]) < 1) return null;
-  return { column: columnIndex(m[1]), row: Number(m[2]) - 1 };
+  return { column: columnIndex(m[1] ?? ''), row: Number(m[2]) - 1 };
 }
 
 const FUNCTIONS = new Set(['SUM', 'AVG', 'AVERAGE', 'MIN', 'MAX', 'COUNT']);
@@ -68,7 +68,7 @@ function evaluate(
   const tokens = tokenize(source);
   let i = 0;
   const peek = () => tokens[i];
-  const take = (): Token => tokens[i++];
+  const take = (): Token | undefined => tokens[i++];
   const isOp = (v: string) => peek()?.t === 'op' && peek()?.v === v;
 
   const cellValue = (ref: Ref, strict: boolean): number | undefined => {
@@ -77,8 +77,8 @@ function evaluate(
     if (text === undefined) throw new FormulaError('#REF');
     if (stack.includes(key)) throw new FormulaError('#CYCLE');
     const trimmed = text.trim();
-    if (isFormula(trimmed)) {
-      return evaluate(trimmed.replace(/^\s*=/, ''), read, [...stack, key]);
+    if (trimmed.startsWith('=')) {
+      return evaluate(trimmed.slice(1), read, [...stack, key]);
     }
     if (trimmed === '') {
       if (strict) return 0;
@@ -184,7 +184,7 @@ function evaluate(
   const term = (): number => {
     let v = unary();
     while (isOp('*') || isOp('/')) {
-      const op = take().v;
+      const op = take()?.v;
       const r = unary();
       if (op === '/' && r === 0) throw new FormulaError('#DIV/0');
       v = op === '*' ? v * r : v / r;
@@ -195,7 +195,7 @@ function evaluate(
   function expr(): number {
     let v = term();
     while (isOp('+') || isOp('-')) {
-      const op = take().v;
+      const op = take()?.v;
       const r = term();
       v = op === '+' ? v + r : v - r;
     }

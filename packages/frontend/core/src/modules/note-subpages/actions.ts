@@ -27,9 +27,11 @@ export async function createSubpage(
           text: new Text([
             {
               insert: ' ',
-              attributes: { reference: { type: 'LinkedPage', pageId: child.id } },
+              attributes: {
+                reference: { type: 'LinkedPage', pageId: child.id },
+              },
             },
-          ]),
+          ] as never),
         } as never,
         note.id
       );
