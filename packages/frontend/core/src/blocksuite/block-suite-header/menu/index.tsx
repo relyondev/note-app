@@ -14,7 +14,9 @@ import { Export, MoveToTrash } from '@affine/core/components/page-list';
 import { IsFavoriteIcon } from '@affine/core/components/pure/icons';
 import { useDetailPageHeaderResponsive } from '@affine/core/desktop/pages/workspace/detail-page/use-header-responsive';
 import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
+import { DocsService } from '@affine/core/modules/doc';
 import { EditorService } from '@affine/core/modules/editor';
+import { createSubpage } from '@affine/core/modules/note-subpages';
 import { OpenInAppService } from '@affine/core/modules/open-in-app/services';
 import { GuardService } from '@affine/core/modules/permissions';
 import { ShareMenuContent } from '@affine/core/modules/share-menu';
@@ -155,6 +157,14 @@ const PageHeaderMenuItem = ({
   const { favorite, toggleFavorite } = useFavorite(pageId);
 
   const { duplicate } = useBlockSuiteMetaHelper();
+  const docsService = useService(DocsService);
+
+  // note: subhalaman (M6)
+  const handleNewSubpage = useCallback(() => {
+    createSubpage(docsService, pageId)
+      .then(id => workbench.openDoc(id))
+      .catch(console.error);
+  }, [docsService, pageId, workbench]);
 
   const view = useService(ViewService).view;
 
@@ -433,6 +443,13 @@ const PageHeaderMenuItem = ({
           {t['com.affine.header.option.duplicate']()}
         </MenuItem>
       )}
+      <MenuItem
+        prefixIcon={<PageIcon />}
+        data-testid="editor-option-menu-new-subpage"
+        onSelect={handleNewSubpage}
+      >
+        New subpage
+      </MenuItem>
       <MenuItem
         prefixIcon={<ImportIcon />}
         data-testid="editor-option-menu-import"

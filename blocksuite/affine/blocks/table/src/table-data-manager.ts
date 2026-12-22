@@ -28,6 +28,22 @@ export class TableDataManager {
     () =>
       `${this.virtualRowCount$.value + this.rows$.value.length} x ${this.virtualColumnCount$.value + this.columns$.value.length}`
   );
+  /** Teks mentah sel pada posisi (kolom, baris) berbasis 0; undefined bila di luar tabel. */
+  cellTextAt(column: number, row: number): string | undefined {
+    const r = this.rows$.value[row];
+    const c = this.columns$.value[column];
+    if (!r || !c) return undefined;
+    return (
+      this.model.props.cells$.value[`${r.rowId}:${c.columnId}`]?.text.toString() ??
+      ''
+    );
+  }
+
+  /** Semua teks sel, untuk memantau perubahan yang memengaruhi rumus. */
+  allCellTexts(): Text[] {
+    return Object.values(this.model.props.cells$.value).map(cell => cell.text);
+  }
+
   readonly rows$ = computed(() => {
     return Object.values(this.model.props.rows$.value).sort(compareByOrder);
   });

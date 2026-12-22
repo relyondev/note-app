@@ -39,6 +39,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 
 import { colorList } from './color';
 import { ColumnMaxWidth, DefaultColumnWidth } from './consts';
+import { evaluateFormula, isFormula } from './formula';
 import type { SelectionController } from './selection-controller';
 import {
   type TableAreaSelection,
@@ -659,8 +660,66 @@ export class TableCell extends SignalWatcher(
     }
   };
 
+  // note: rumus tabel (M6). Rumus tampil sebagai hasil saat sel tidak diedit.
+  private readonly editing$ = signal(false);
+  private watched: Text[] = [];
+  private wasFormula = false;
+
+  private readonly onWatchedChange = () => {
+    const formula = isFormula(this.text?.toString());
+    if (formula || this.wasFormula) this.requestUpdate();
+  };
+
+  private syncWatch(formula: boolean) {
+    const wanted = this.text
+      ? formula
+        ? this.dataManager.allCellTexts()
+        : [this.text]
+      : [];
+    if (
+      wanted.length === this.watched.length &&
+      wanted.every((t, i) => t === this.watched[i])
+    ) {
+      return;
+    }
+    this.unwatch();
+    this.watched = wanted;
+    wanted.forEach(t => t.yText.observe(this.onWatchedChange));
+  }
+
+  private unwatch() {
+    this.watched.forEach(t => t.yText.unobserve(this.onWatchedChange));
+    this.watched = [];
+  }
+
+  override disconnectedCallback() {
+    this.unwatch();
+    super.disconnectedCallback();
+  }
+
+  private renderFormula() {
+    const own = this.text?.toString();
+    const formula = isFormula(own);
+    this.wasFormula = formula;
+    this.syncWatch(formula);
+    if (!formula || this.editing$.value) return null;
+    return evaluateFormula(
+      own,
+      (column, row) => this.dataManager.cellTextAt(column, row),
+      { column: this.columnIndex, row: this.rowIndex }
+    );
+  }
+
   override connectedCallback() {
     super.connectedCallback();
+    this.disposables.addFromEvent(this, 'focusin', () => {
+      this.editing$.value = true;
+    });
+    this.disposables.addFromEvent(this, 'focusout', (e: FocusEvent) => {
+      if (!this.contains(e.relatedTarget as Node | null)) {
+        this.editing$.value = false;
+      }
+    });
     if (this.readonly) {
       return;
     }
@@ -738,6 +797,7 @@ export class TableCell extends SignalWatcher(
         </div>
       </td>`;
     }
+    const formula = this.renderFormula();
     return html`
       <td
         data-row-id=${this.row?.rowId}
@@ -759,6 +819,7 @@ export class TableCell extends SignalWatcher(
           style=${styleMap({
             minHeight: '22px',
             padding: '8px 12px',
+            opacity: formula ? '0' : '1',
           })}
           .yText="${this.text}"
           .inlineEventSource="${this.topContenteditableElement ?? nothing}"
@@ -774,6 +835,22 @@ export class TableCell extends SignalWatcher(
               : null}"
           data-parent-flavour="affine:table"
         ></rich-text>
+        ${formula
+          ? html`<div
+              data-testid="table-formula-result"
+              data-error=${!formula.ok}
+              style=${styleMap({
+                position: 'absolute',
+                inset: '0',
+                padding: '8px 12px',
+                pointerEvents: 'none',
+                color: formula.ok ? 'inherit' : '#E5484D',
+                fontVariantNumeric: 'tabular-nums',
+              })}
+            >
+              ${formula.text}
+            </div>`
+          : nothing}
         ${this.renderOptionsButton()} ${this.renderColumnIndicator()}
         ${this.renderRowIndicator()}
       </td>
