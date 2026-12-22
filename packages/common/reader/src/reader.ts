@@ -687,6 +687,7 @@ export async function readAllBlocksFromDoc({
       const deltas: DeltaInsert<AffineTextAttributes>[] = text.toDelta();
       const refs = collectInlineReferences(deltas);
 
+      const task = readTask(block);
       const databaseName =
         flavour === 'affine:paragraph' && parentFlavour === 'affine:database' // if block is a database row
           ? parentBlock?.get('prop:title')?.toString()
@@ -708,7 +709,7 @@ export async function readAllBlocksFromDoc({
         additional: {
           ...commonBlockProps.additional,
           databaseName,
-          task: readTask(block),
+          ...(task ? { task } : {}),
         },
       });
 
