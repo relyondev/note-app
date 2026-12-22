@@ -60,7 +60,7 @@ test('jadwal dan deadline tampil di Today dan bisa dicentang dari Tasks', async 
   // selesai: hilang dari Today, ada di All saat "Show completed" menyala
   await expect(row).toHaveCount(0, { timeout: 45_000 });
   await page.getByTestId('tasks-tab-all').click();
-  await page.getByTestId('tasks-show-completed').check();
+  await page.getByTestId('tasks-show-completed').click();
   await expect(row).toBeVisible({ timeout: 45_000 });
 
   const checked = (await rawBlocks(page, id)).find(

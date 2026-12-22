@@ -116,15 +116,16 @@ export const Component = () => {
                   </button>
                 ))}
               </div>
-              <label className={styles.toggle}>
-                <input
-                  type="checkbox"
-                  checked={showCompleted}
-                  data-testid="tasks-show-completed"
-                  onChange={e => setShowCompleted(e.target.checked)}
-                />
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showCompleted}
+                className={styles.toggle}
+                data-testid="tasks-show-completed"
+                onClick={() => setShowCompleted(value => !value)}
+              >
                 Show completed
-              </label>
+              </button>
               <button
                 type="button"
                 className={styles.addButton}
