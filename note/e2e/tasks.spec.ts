@@ -45,10 +45,10 @@ test('jadwal dan deadline tampil di Today dan bisa dicentang dari Tasks', async 
   await page.screenshot({ path: 'out/m5-todo-dates.png' });
 
   // properti tersimpan di block, bukan hanya di tampilan
-  const [block] = (await rawBlocks(page, id)).filter(
+  const block = (await rawBlocks(page, id)).find(
     b => b['prop:note:schedule'] === iso(0)
   );
-  expect(block['prop:note:deadline']).toBe(iso(-1));
+  expect(block?.['prop:note:deadline']).toBe(iso(-1));
 
   await synced(page, id);
   await openTasks(page, 'today');

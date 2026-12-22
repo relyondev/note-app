@@ -77,8 +77,9 @@ export const Component = () => {
       ? dayLabel(key, today)
       : titles.get(key) ?? key;
 
-  const toggle = (task: NoteTask) =>
+  const toggle = (task: NoteTask) => {
     setTaskChecked(docsService, task, !task.checked).catch(console.error);
+  };
 
   const open = (task: NoteTask) =>
     workbench.openDoc({ docId: task.docId, blockIds: [task.blockId] });

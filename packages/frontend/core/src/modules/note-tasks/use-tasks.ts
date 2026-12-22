@@ -3,7 +3,6 @@ import { WorkspaceService } from '@affine/core/modules/workspace';
 import { useLiveData, useService } from '@toeverything/infra';
 import { useEffect, useMemo, useState } from 'react';
 
-import { findInboxDoc } from './actions';
 import { type NoteTask, parseTask } from './model';
 
 /**
@@ -55,8 +54,11 @@ export function useNoteTasks() {
   );
   // docs ikut dihitung ulang saat properti berubah, jadi ini ikut segar.
   const inboxDocId = useMemo(
-    () => findInboxDoc(docsService)?.id,
-    [docsService, docs]
+    () =>
+      docs.find(
+        record => record.getProperties().noteInbox === true && !record.trash$.value
+      )?.id,
+    [docs]
   );
 
   return { tasks, titles, inboxDocId, ready: rows !== null };
