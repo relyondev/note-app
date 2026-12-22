@@ -18,6 +18,11 @@ export const workbenchRoutes = [
     lazy: () => import('./pages/workspace/collection/index'),
   },
   {
+    // note: task lintas dokumen (M5).
+    path: '/tasks',
+    lazy: () => import('./pages/workspace/tasks'),
+  },
+  {
     // note: dokumen yang belum masuk folder.
     path: '/unsorted',
     lazy: () => import('./pages/workspace/unsorted'),

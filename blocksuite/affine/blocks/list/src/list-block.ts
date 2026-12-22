@@ -30,6 +30,21 @@ import { correctNumberedListsOrderToPrev } from './commands/utils.js';
 import { listBlockStyles } from './styles.js';
 import { getListIcon } from './utils/get-list-icon.js';
 
+type TodoDateKey = 'note:schedule' | 'note:deadline';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+const formatIso = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+  });
+};
+
 export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> {
   static override styles = listBlockStyles;
 
@@ -66,6 +81,122 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
     }
     this._select();
   };
+
+  // note: jadwal dan deadline pada todo (M5)
+  private readonly _onOutsidePointerDown = (e: Event) => {
+    if (!e.composedPath().includes(this._datesRoot ?? this)) {
+      this._closeDates();
+    }
+  };
+
+  private _openDates() {
+    this._datesOpen = true;
+    document.addEventListener('pointerdown', this._onOutsidePointerDown, true);
+  }
+
+  private _closeDates() {
+    this._datesOpen = false;
+    document.removeEventListener(
+      'pointerdown',
+      this._onOutsidePointerDown,
+      true
+    );
+  }
+
+  private _setDate(key: TodoDateKey, value: string) {
+    if (this.store.readonly) return;
+    this.store.captureSync();
+    this.store.updateBlock(this.model, { [key]: value || undefined });
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this._closeDates();
+  }
+
+  private _renderDates() {
+    const { props } = this.model;
+    if (props.type !== 'todo') return nothing;
+    const schedule = props['note:schedule'];
+    const deadline = props['note:deadline'];
+    const readonly = this.store.readonly;
+    if (readonly && !schedule && !deadline) return nothing;
+    const overdue = !!deadline && !props.checked && deadline < todayIso();
+
+    const field = (label: string, key: TodoDateKey, value?: string) => html`
+      <label class="note-todo-dates__field">
+        <span>${label}</span>
+        <input
+          type="date"
+          data-testid=${key === 'note:schedule'
+            ? 'todo-schedule-input'
+            : 'todo-deadline-input'}
+          .value=${value ?? ''}
+          @change=${(e: Event) =>
+            this._setDate(key, (e.target as HTMLInputElement).value)}
+        />
+        ${value
+          ? html`<button
+              type="button"
+              class="note-todo-dates__clear"
+              aria-label=${`Clear ${label.toLowerCase()}`}
+              @click=${() => this._setDate(key, '')}
+            >
+              ×
+            </button>`
+          : nothing}
+      </label>
+    `;
+
+    return html`<span
+      class="note-todo-dates"
+      contenteditable="false"
+      @keydown=${(e: KeyboardEvent) => {
+        e.stopPropagation();
+        if (e.key === 'Escape') this._closeDates();
+      }}
+    >
+      ${schedule
+        ? html`<span
+            class="note-todo-dates__chip"
+            data-testid="todo-schedule-chip"
+            title="Scheduled"
+            >${formatIso(schedule)}</span
+          >`
+        : nothing}
+      ${deadline
+        ? html`<span
+            class=${classMap({
+              'note-todo-dates__chip': true,
+              'note-todo-dates__chip--deadline': true,
+              'note-todo-dates__chip--overdue': overdue,
+            })}
+            data-testid="todo-deadline-chip"
+            title=${overdue ? 'Overdue' : 'Deadline'}
+            >⚑ ${formatIso(deadline)}</span
+          >`
+        : nothing}
+      ${readonly
+        ? nothing
+        : html`<button
+            type="button"
+            class="note-todo-dates__button"
+            data-testid="todo-dates-button"
+            aria-label="Set schedule and deadline"
+            aria-expanded=${this._datesOpen}
+            @click=${() =>
+              this._datesOpen ? this._closeDates() : this._openDates()}
+          >
+            ${schedule || deadline ? '✎' : '📅'}
+          </button>`}
+      ${this._datesOpen && !readonly
+        ? html`<div class="note-todo-dates__popover" role="dialog">
+            ${field('Schedule', 'note:schedule', schedule)}
+            ${field('Deadline', 'note:deadline', deadline)}
+          </div>`
+        : nothing}
+    </span>`;
+  }
 
   get attributeRenderer() {
     return this.inlineManager.getRenderer();
@@ -209,6 +340,7 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
             .verticalScrollContainerGetter=${() =>
               getViewportElement(this.host)}
           ></rich-text>
+          ${this._renderDates()}
         </div>
 
         ${children} ${widgets}
@@ -218,6 +350,12 @@ export class ListBlockComponent extends CaptionedBlockComponent<ListBlockModel> 
 
   @state()
   private accessor _readonlyCollapsed = false;
+
+  @state()
+  private accessor _datesOpen = false;
+
+  @query('.note-todo-dates')
+  private accessor _datesRoot: HTMLElement | null = null;
 
   @query('rich-text')
   private accessor _richTextElement: RichText | null = null;

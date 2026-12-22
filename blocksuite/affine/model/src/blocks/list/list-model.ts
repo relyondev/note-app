@@ -19,6 +19,9 @@ export type ListProps = {
   collapsed: boolean;
   order: number | null;
   comments?: Record<string, boolean>;
+  // note: tanggal YYYY-MM-DD, hanya untuk type 'todo' (M5)
+  'note:schedule'?: string;
+  'note:deadline'?: string;
 } & BlockMeta;
 
 export const ListBlockSchema = defineBlockSchema({
@@ -34,6 +37,8 @@ export const ListBlockSchema = defineBlockSchema({
       // number type only for numbered list
       order: null,
       comments: undefined,
+      'note:schedule': undefined,
+      'note:deadline': undefined,
       'meta:createdAt': undefined,
       'meta:createdBy': undefined,
       'meta:updatedAt': undefined,

@@ -45,10 +45,33 @@ export interface BlockDocumentInfo {
     databaseName?: string;
     displayMode?: string;
     noteBlockId?: string;
+    // note: status task (M5), hanya untuk list bertipe todo
+    task?: { checked: boolean; schedule?: string; deadline?: string };
   };
   yblock: YMap<any>;
   markdownPreview?: string;
 }
+
+// note: status task untuk list bertipe todo; undefined untuk block lain.
+const readTask = (block: YMap<any>) => {
+  if (
+    block.get('sys:flavour') !== 'affine:list' ||
+    block.get('prop:type') !== 'todo'
+  ) {
+    return undefined;
+  }
+  const date = (key: string) => {
+    const value = block.get(key);
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? value
+      : undefined;
+  };
+  return {
+    checked: block.get('prop:checked') === true,
+    schedule: date('prop:note:schedule'),
+    deadline: date('prop:note:deadline'),
+  };
+};
 
 const bookmarkFlavours = new Set([
   'affine:bookmark',
@@ -664,6 +687,7 @@ export async function readAllBlocksFromDoc({
       const deltas: DeltaInsert<AffineTextAttributes>[] = text.toDelta();
       const refs = collectInlineReferences(deltas);
 
+      const task = readTask(block);
       const databaseName =
         flavour === 'affine:paragraph' && parentFlavour === 'affine:database' // if block is a database row
           ? parentBlock?.get('prop:title')?.toString()
@@ -682,7 +706,11 @@ export async function readAllBlocksFromDoc({
         ),
         parentFlavour,
         parentBlockId,
-        additional: { ...commonBlockProps.additional, databaseName },
+        additional: {
+          ...commonBlockProps.additional,
+          databaseName,
+          ...(task ? { task } : {}),
+        },
       });
 
       if (maxSummaryLength > 0) {

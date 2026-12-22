@@ -222,6 +222,7 @@ export class IndexedDBIndexerStorage extends IndexerStorageBase {
   // Get the current indexer version
   // increase this number to re-index all docs
   async indexVersion(): Promise<number> {
-    return 1;
+    // note: 2 = additional.task (M5), memicu index ulang sekali
+    return 2;
   }
 }
