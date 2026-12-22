@@ -25,6 +25,8 @@ type DataType = {
     coverColumn?: string;
   };
   groupProperties: GroupProperty[];
+  // note: tampilan kartu/galeri (M6). Penanda opsional; klien stok mengabaikannya.
+  'note:gallery'?: boolean;
 };
 export type KanbanViewData = BasicViewDataType<
   typeof kanbanViewType.type,
