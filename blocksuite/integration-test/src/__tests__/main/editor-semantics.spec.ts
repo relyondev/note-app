@@ -42,7 +42,10 @@ function findSlashActionItem(
   items: SlashMenuItem[],
   name: string
 ): SlashMenuActionItem {
-  const item = items.find(entry => entry.name === name);
+  // note: sisipan tanggal berada di dalam submenu.
+  const item = items
+    .flatMap(entry => ('subMenu' in entry ? entry.subMenu : [entry]))
+    .find(entry => entry.name === name);
   if (!item || !('action' in item)) {
     throw new Error(`Cannot find slash-menu action: ${name}`);
   }

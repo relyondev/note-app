@@ -7,6 +7,7 @@ import {
   createCloudWorkspace,
   newDoc,
   openDoc,
+  openStylePanel,
   rawBlocks,
   setBlockProps,
   signIn,
@@ -41,6 +42,8 @@ test('rollback ke frontend stok lalu maju lagi tanpa kehilangan data', async ({
   await page.keyboard.type('[] Tugas rollback');
   await expect(page.getByText('Tugas rollback')).toBeVisible();
   await setBlockProps(page, 'Tugas rollback', { 'prop:note:due': '2026-12-31' });
+  await openStylePanel(page);
+  await page.getByRole('button', { name: 'Paper' }).click();
   await synced(page);
   const noteRuntime = await runtime(page);
 
@@ -81,4 +84,9 @@ test('rollback ke frontend stok lalu maju lagi tanpa kehilangan data', async ({
   await check(page);
   expect(await runtime(page)).toBe(noteRuntime);
   await expect(page.getByText('Ditulis di stok')).toBeVisible();
+  await openStylePanel(page);
+  await expect(page.getByRole('button', { name: 'Paper' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
 });

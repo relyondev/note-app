@@ -98,3 +98,20 @@ test('tautan menuju AFFiNE tampil tetapi tidak membuka apa pun', async ({
   expect(context.pages()).toHaveLength(1);
   expect(app.url()).toBe(url);
 });
+
+test('tidak ada tautan aktif ke situs AFFiNE di halaman login dan aplikasi', async ({
+  context,
+}) => {
+  const external =
+    'a[href*="affine.pro"], a[href*="toeverything"], a[href*="discord.com"]';
+  const page = await context.newPage();
+  await page.goto('/sign-in');
+  await page.waitForTimeout(1000);
+  expect(await page.locator(external).count()).toBe(0);
+  await page.close();
+
+  const app = await signIn(context);
+  await app.getByTestId('slider-bar-workspace-setting-button').click();
+  await app.waitForTimeout(1000);
+  expect(await app.locator(external).count()).toBe(0);
+});

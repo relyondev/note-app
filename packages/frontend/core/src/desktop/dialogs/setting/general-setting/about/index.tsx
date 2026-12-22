@@ -123,18 +123,12 @@ export const AboutAffine = () => {
       <SettingWrapper title={t['com.affine.aboutAFFiNE.contact.title']()}>
         <a
           className={styles.link}
-          rel="noreferrer"
-          href="https://affine.pro"
-          target="_blank"
         >
           {t['com.affine.aboutAFFiNE.contact.website']()}
           <OpenInNewIcon className="icon" />
         </a>
         <a
           className={styles.link}
-          rel="noreferrer"
-          href="https://affine.pro/redirect/discord"
-          target="_blank"
         >
           {t['com.affine.aboutAFFiNE.contact.community']()}
           <OpenInNewIcon className="icon" />
@@ -142,13 +136,10 @@ export const AboutAffine = () => {
       </SettingWrapper>
       <SettingWrapper title={t['com.affine.aboutAFFiNE.community.title']()}>
         <div className={styles.communityWrapper}>
-          {relatedLinks.map(({ icon, title, link }) => {
+          {relatedLinks.map(({ icon, title }) => {
             return (
               <div
                 className={styles.communityItem}
-                onClick={() => {
-                  urlService.openPopupWindow(link);
-                }}
                 key={title}
               >
                 {icon}
@@ -161,18 +152,12 @@ export const AboutAffine = () => {
       <SettingWrapper title={t['com.affine.aboutAFFiNE.legal.title']()}>
         <a
           className={styles.link}
-          rel="noreferrer"
-          href="https://affine.pro/privacy"
-          target="_blank"
         >
           {t['com.affine.aboutAFFiNE.legal.privacy']()}
           <OpenInNewIcon className="icon" />
         </a>
         <a
           className={styles.link}
-          rel="noreferrer"
-          href="https://affine.pro/terms"
-          target="_blank"
         >
           {t['com.affine.aboutAFFiNE.legal.tos']()}
           <OpenInNewIcon className="icon" />

@@ -63,7 +63,7 @@ export const AIPlan = () => {
                 className={styles.purchaseButton}
                 displayedFrequency="monthly"
               />
-              <a href="https://ai.affine.pro" target="_blank" rel="noreferrer">
+              <a >
                 <Button className={styles.learnAIButton}>
                   {t['com.affine.payment.ai.pricing-plan.learn']()}
                 </Button>
