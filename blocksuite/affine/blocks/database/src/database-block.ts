@@ -32,6 +32,7 @@ import {
   lazy,
   renderUniLit,
   type SingleView,
+  toCsv,
   uniMap,
 } from '@blocksuite/data-view';
 import { CalendarExternalSourceProvider } from '@blocksuite/data-view/view-presets';
@@ -42,6 +43,7 @@ import {
   CommentIcon,
   CopyIcon,
   DeleteIcon,
+  DownloadIcon,
   MoreHorizontalIcon,
 } from '@blocksuite/icons/lit';
 import { type BlockComponent, BlockSelection } from '@blocksuite/std';
@@ -115,6 +117,13 @@ export class DatabaseBlockComponent extends CaptionedBlockComponent<DatabaseBloc
               .catch(console.error);
           },
         }),
+        menu.action({
+          prefix: DownloadIcon(),
+          name: 'Export as CSV',
+          select: () => {
+            this.exportCsv();
+          },
+        }),
         menu.group({
           items: [
             menu.action({
@@ -139,6 +148,43 @@ export class DatabaseBlockComponent extends CaptionedBlockComponent<DatabaseBloc
       options,
     });
   };
+
+  // note: ekspor seluruh baris dan kolom sebagai CSV (M6).
+  private exportCsv() {
+    const source = this.dataSource.value;
+    const propertyIds = source.properties$.value;
+    const header = propertyIds.map(id => source.propertyNameGet(id));
+    const body = source.rows$.value.map(rowId =>
+      propertyIds.map(propertyId => {
+        try {
+          const type = source.propertyTypeGet(propertyId);
+          const meta = type ? source.propertyMetaGet(type) : undefined;
+          const value = source.cellValueGet(rowId, propertyId);
+          if (!meta || value == null) return '';
+          return meta.config.rawValue.toString({
+            value: value as never,
+            data: source.propertyDataGet(propertyId) as never,
+          });
+        } catch (error) {
+          console.error('[note-csv]', error);
+          return '';
+        }
+      })
+    );
+    const blob = new Blob([toCsv([header, ...body])], {
+      type: 'text/csv;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const name = this.model.props.title.toString().trim() || 'database';
+    link.href = url;
+    link.download = `${name.replace(/[\\/:*?"<>|]+/g, '-')}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(this.host, 'Exported as CSV');
+  }
 
   private readonly dataSource = lazy(() => {
     const dataSource = new DatabaseBlockDataSource(this.model, dataSource => {
