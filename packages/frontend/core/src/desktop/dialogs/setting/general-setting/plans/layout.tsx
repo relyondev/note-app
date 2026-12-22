@@ -14,9 +14,6 @@ export const SeeAllLink = () => {
   return (
     <a
       className={styles.allPlansLink}
-      href="https://affine.pro/pricing"
-      target="_blank"
-      rel="noopener noreferrer"
     >
       {t['com.affine.payment.see-all-plans']()}
       {<ArrowRightBigIcon width="16" height="16" />}

@@ -13,9 +13,6 @@ export const ShareFooter = () => {
         </div>
         <a
           className={styles.getStartLink}
-          href="https://affine.pro/"
-          target="_blank"
-          rel="noreferrer"
         >
           {t['com.affine.share-page.footer.get-started']()}
           <ArrowRightBigIcon fontSize={16} />

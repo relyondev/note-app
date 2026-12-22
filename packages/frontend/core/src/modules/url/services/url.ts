@@ -3,6 +3,20 @@ import { Service } from '@toeverything/infra';
 import type { ClientSchemeProvider } from '../providers/client-schema';
 import type { PopupWindowProvider } from '../providers/popup-window';
 
+// Note: links that point at the upstream AFFiNE project (site, docs, community,
+// source) are intentionally inert in this product.
+const INERT_HOSTS = [/(^|\.)affine\.pro$/i, /^discord\.com$/i];
+const INERT_GITHUB = /^\/toeverything(\/|$)/i;
+function isInertUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    if (INERT_HOSTS.some(r => r.test(u.hostname))) return true;
+    return u.hostname === 'github.com' && INERT_GITHUB.test(u.pathname);
+  } catch {
+    return false;
+  }
+}
+
 export class UrlService extends Service {
   constructor(
     // those providers are optional, because they are not always available in some environments
@@ -28,6 +42,7 @@ export class UrlService extends Service {
     if (!url.startsWith('http')) {
       throw new Error('only full url with http/https protocol is supported');
     }
+    if (isInertUrl(url)) return;
     this.popupWindowProvider?.open(url);
   }
 
@@ -49,6 +64,7 @@ export class UrlService extends Service {
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       throw new Error('only http/https URLs are supported');
     }
+    if (isInertUrl(url)) return;
     if (BUILD_CONFIG.isWeb || BUILD_CONFIG.isMobileWeb) {
       location.href = url;
     } else {

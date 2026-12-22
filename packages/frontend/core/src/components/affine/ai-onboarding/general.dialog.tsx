@@ -50,9 +50,6 @@ const getPlayList = (t: Translate): Array<PlayListItem> => [
           a: (
             <a
               className={styles.link}
-              href="https://ai.affine.pro"
-              target="_blank"
-              rel="noreferrer"
             />
           ),
         }}
@@ -223,7 +220,6 @@ export const AIOnboardingGeneral = () => {
               a: (
                 <a
                   className={styles.privacyLink}
-                  href="https://affine.pro/terms#ai"
                 />
               ),
             }}

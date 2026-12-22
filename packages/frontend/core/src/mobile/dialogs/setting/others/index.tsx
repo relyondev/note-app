@@ -17,26 +17,21 @@ export const OthersGroup = () => {
             <div className={hotTag}>Hot</div>
           </div>
         }
-        href="https://discord.com/invite/whd5mjYqVw"
       />
       <RowLayout
         label={t['com.affine.mobile.setting.others.github']()}
-        href="https://github.com/toeverything/AFFiNE"
       />
 
       <RowLayout
         label={t['com.affine.mobile.setting.others.website']()}
-        href="https://affine.pro/"
       />
 
       <RowLayout
         label={t['com.affine.mobile.setting.others.privacy']()}
-        href="https://affine.pro/privacy"
       />
 
       <RowLayout
         label={t['com.affine.mobile.setting.others.terms']()}
-        href="https://affine.pro/terms"
       />
       <DeleteAccount />
     </SettingGroup>

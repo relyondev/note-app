@@ -517,9 +517,6 @@ const ImportOptions = ({
         {t['com.affine.import.modal.tip']()}{' '}
         <a
           className={style.link}
-          href={BUILD_CONFIG.discordUrl}
-          target="_blank"
-          rel="noreferrer"
         >
           Discord
         </a>
@@ -578,9 +575,6 @@ const SuccessStatus = ({
         {t['com.affine.import.status.success.message']()}{' '}
         <a
           className={style.link}
-          href={BUILD_CONFIG.discordUrl}
-          target="_blank"
-          rel="noreferrer"
         >
           Discord
         </a>
