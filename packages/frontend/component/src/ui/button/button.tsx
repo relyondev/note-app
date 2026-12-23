@@ -168,6 +168,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Tooltip content={tooltip} shortcut={tooltipShortcut} {...tooltipOptions}>
         <button
+          // note: tombol ikon tanpa teks memakai tooltip sebagai nama aksesibel (M7)
+          aria-label={typeof tooltip === 'string' && !children ? tooltip : undefined}
           {...otherProps}
           ref={buttonRef}
           className={clsx(styles.button, className)}
