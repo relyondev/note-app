@@ -487,6 +487,7 @@ export const NavigationPanelTreeNode = ({
               <IconButton
                 size="16"
                 data-testid="navigation-panel-tree-node-operation-button"
+                aria-label="More actions"
                 style={{ marginLeft: 4 }}
               >
                 <MoreHorizontalIcon />

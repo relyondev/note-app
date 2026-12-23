@@ -68,3 +68,27 @@ describe('csv', () => {
     expect(toCsv([['a,b', '=x', '-5']])).toBe('\uFEFF"a,b",\'=x,-5\r\n');
   });
 });
+
+describe('performa kode murni', () => {
+  test('rentang 2000 sel dan rantai rumus dalam batas waktu', () => {
+    const rows = Array.from({ length: 2000 }, (_, i) => [String(i)]);
+    const t0 = performance.now();
+    expect(calc(rows, '=SUM(A1:A2000)', 1, 0)).toBe(String((1999 * 2000) / 2));
+    // rantai B1 = A1, B2 = B1+1, ... sedalam 150
+    const chain = Array.from({ length: 150 }, (_, i) => [
+      '1',
+      i === 0 ? '=A1' : `=B${i}+1`,
+    ]);
+    expect(calc(chain, '=B150', 2, 0)).toBe('150');
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
+  test('CSV 5000 baris x 8 kolom dalam batas waktu', () => {
+    const data = Array.from({ length: 5000 }, (_, r) =>
+      Array.from({ length: 8 }, (_, c) => `r${r},c${c} "x"`)
+    );
+    const t0 = performance.now();
+    const out = toCsv(data);
+    expect(out.split('\r\n')).toHaveLength(5001);
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
+});

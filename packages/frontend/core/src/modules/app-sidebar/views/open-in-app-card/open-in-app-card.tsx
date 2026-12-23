@@ -52,6 +52,7 @@ export const OpenInAppCard = () => {
           <div className={styles.spacer} />
           <IconButton
             className={styles.closeButton}
+            aria-label="Dismiss"
             icon={<CloseIcon />}
             onClick={onDismiss}
           />

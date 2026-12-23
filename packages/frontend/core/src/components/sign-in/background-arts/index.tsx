@@ -10,6 +10,7 @@ export function SignInBackgroundArts() {
   return (
     <div className={wrapper}>
       <img
+        alt=""
         src={resolvedTheme === 'dark' ? darkArt : lightArt}
         className={arts}
       />

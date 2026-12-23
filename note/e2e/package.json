@@ -2,6 +2,11 @@
   "name": "note-staging-e2e",
   "private": true,
   "type": "module",
-  "scripts": { "test": "playwright test" },
-  "dependencies": { "@playwright/test": "1.58.2" }
+  "scripts": {
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.58.2"
+  }
 }

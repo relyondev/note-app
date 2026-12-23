@@ -55,6 +55,7 @@ export const AIIsland = () => {
         <button
           className={aiIslandBtn}
           data-testid="ai-island"
+          aria-label="AI chat"
           onClick={onOpenChat}
         >
           <AIIcon />

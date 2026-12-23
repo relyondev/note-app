@@ -22,6 +22,14 @@ import { useMemo, useState } from 'react';
 
 import * as styles from './calendar.css';
 
+const dayName = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
 export const Component = () => {
   const now = new Date();
   const today = toIso(now);
@@ -93,9 +101,9 @@ export const Component = () => {
               </button>
             </div>
 
-            <div className={styles.grid} role="grid" aria-label="Month">
+            <div className={styles.grid} role="group" aria-label="Month">
               {WEEKDAYS.map(day => (
-                <div key={day} className={styles.weekday} role="columnheader">
+                <div key={day} className={styles.weekday} aria-hidden="true">
                   {day}
                 </div>
               ))}
@@ -106,11 +114,11 @@ export const Component = () => {
                   <button
                     key={day}
                     type="button"
-                    role="gridcell"
                     className={styles.cell}
                     data-testid={`calendar-day-${day}`}
                     data-outside={outside}
                     aria-pressed={selected === day}
+                    aria-label={`${dayName(day)}${list.length ? `, ${list.length} ${list.length === 1 ? 'task' : 'tasks'}` : ''}${journalDates.has(day) ? ', journal' : ''}`}
                     onClick={() => setSelected(day)}
                   >
                     <span className={styles.dayNumber} data-today={day === today}>

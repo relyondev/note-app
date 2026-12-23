@@ -67,7 +67,6 @@ export const Checkbox = ({
   return (
     <div
       className={clsx(styles.root, className, disabled && styles.disabled)}
-      role="checkbox"
       {...otherProps}
     >
       {icon}

@@ -35,6 +35,7 @@ const ToggleButton = ({
       className={className}
       data-show={show}
       data-testid="right-sidebar-toggle"
+      aria-label="Open sidebar"
       tooltip="Open sidebar"
     >
       <RightSidebarIcon />

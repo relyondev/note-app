@@ -65,6 +65,7 @@ export const SidebarSwitch = ({
       <IconButton
         className={className}
         size="24"
+        aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'}
         style={{
           zIndex: 1,
         }}
