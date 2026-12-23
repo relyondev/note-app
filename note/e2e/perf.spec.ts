@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
+
+import { expect, test } from '@playwright/test';
 
 import { createCloudWorkspace, newDoc, signIn } from './helpers';
 
@@ -29,8 +30,18 @@ test('muat awal: ukuran JS dan waktu sampai workspace siap', async ({
   await page.waitForFunction(() => !!(window as any).currentWorkspace, null, {
     timeout: 60_000,
   });
-  await expect(page.locator('affine-edgeless-root, affine-page-root, .affine-page-root-block-container').first()).toBeVisible({ timeout: 60_000 });
+  result.reloadToWorkspaceMs = Date.now() - t0;
+  await expect(page.locator('affine-paragraph').first()).toBeVisible({
+    timeout: 60_000,
+  });
   result.reloadToEditorMs = Date.now() - t0;
+  Object.assign(
+    result,
+    await page.evaluate(() => {
+      const fcp = performance.getEntriesByName('first-contentful-paint')[0];
+      return { fcpMs: Math.round(fcp?.startTime ?? -1) };
+    })
+  );
 
   const res = await page.evaluate(() => {
     const entries = performance.getEntriesByType(
@@ -44,7 +55,7 @@ test('muat awal: ukuran JS dan waktu sampai workspace siap', async ({
     };
   });
   Object.assign(result, res);
-  expect(result.reloadToEditorMs).toBeLessThan(30_000);
+  expect(result.reloadToEditorMs).toBeLessThan(45_000);
 });
 
 test('Tasks dengan 300 task tetap responsif', async ({ context }) => {

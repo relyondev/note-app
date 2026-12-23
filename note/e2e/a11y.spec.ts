@@ -1,6 +1,7 @@
+import { writeFileSync } from 'node:fs';
+
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
-import { writeFileSync } from 'node:fs';
 
 import { createCloudWorkspace, newDoc, signIn } from './helpers';
 
