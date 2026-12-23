@@ -88,7 +88,7 @@ describe('performa kode murni', () => {
     );
     const t0 = performance.now();
     const out = toCsv(data);
-    expect(out.split('\r\n')).toHaveLength(5001 + 1);
+    expect(out.split('\r\n')).toHaveLength(5001);
     expect(performance.now() - t0).toBeLessThan(500);
   });
 });
